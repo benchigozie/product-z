@@ -21,6 +21,7 @@ import { MediaModule } from './media/media.module.js';
 import { ListingModule } from './listing/listing.module.js';
 import { MatchModule } from './match/match.module.js';
 import { OpsModule } from './ops/ops.module.js';
+import { InspectionModule } from './inspection/inspection.module.js';
 
 
 @Module({
@@ -49,6 +50,7 @@ import { OpsModule } from './ops/ops.module.js';
     MatchModule,
     ListingModule,
     OpsModule,
+    InspectionModule,
   ],
   controllers: [AppController],
   providers: [AppService],
