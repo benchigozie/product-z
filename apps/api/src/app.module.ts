@@ -22,6 +22,7 @@ import { ListingModule } from './listing/listing.module.js';
 import { MatchModule } from './match/match.module.js';
 import { OpsModule } from './ops/ops.module.js';
 import { InspectionModule } from './inspection/inspection.module.js';
+import { ReportModule } from './report/report.module.js';
 
 
 @Module({
@@ -51,6 +52,7 @@ import { InspectionModule } from './inspection/inspection.module.js';
     ListingModule,
     OpsModule,
     InspectionModule,
+    ReportModule,
   ],
   controllers: [AppController],
   providers: [AppService],
