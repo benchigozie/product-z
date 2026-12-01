@@ -21,7 +21,7 @@ import {
   import { scorePair, SCORE_THRESHOLD, type ScoreableProperty } from './match.scorer.js';
   import type { UserRole } from '../auth/decorators/roles.decorator.js';
   import { Temporal as TemporalRuntime } from '@js-temporal/polyfill';
-  import type { Temporal } from 'temporal-spec';
+  import type { Temporal } from '@js-temporal/polyfill';
   
   const CANDIDATE_RADIUS_METERS = 200;
   const CANDIDATE_LIMIT = 20;

@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma.service.js';
 import type { TxClient } from '../property/property.repository.js';
 import type { ScoreableProperty } from './match.scorer.js';
 import type { MatchReason } from './types/match-reason.type.js';
-import type { Temporal } from 'temporal-spec';
+import type { Temporal } from '@js-temporal/polyfill';
 /**
  * Row type mirroring the columns of MatchSuggestion we care about.
  * Hand-written rather than imported from the contract because the contract

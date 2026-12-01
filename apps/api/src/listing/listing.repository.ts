@@ -11,7 +11,7 @@ import type {
   ListingStatus,
 } from './types/listing-result.type.js';
 
-import type { Temporal } from 'temporal-spec';
+import type { Temporal } from '@js-temporal/polyfill';
 
 type PropertyRow = {
   id: string;
@@ -257,7 +257,7 @@ export class ListingRepository {
       .update({ status }) as Promise<ListingRow | null>;
   }
 
-  async findExpiredActiveListings(now: Date): Promise<ListingRow[]> {
+  async findExpiredActiveListings(now: Temporal.Instant): Promise<ListingRow[]> {
     const rows = await this.prisma.db.orm.public.Listing
       .where((l) => l.status.eq('ACTIVE'))
       .where((l) => l.expiresAt.isNotNull())

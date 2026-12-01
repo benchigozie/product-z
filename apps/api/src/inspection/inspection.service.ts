@@ -6,7 +6,7 @@ import {
     NotFoundException,
   } from '@nestjs/common';
   import { Temporal as TemporalRuntime } from '@js-temporal/polyfill';
-  import type { Temporal } from 'temporal-spec';
+  import type { Temporal } from '@js-temporal/polyfill';
   
   import { InspectionRepository } from './inspection.repository.js';
   import type { SetAvailabilityDto } from './dto/set-availability.dto.js';

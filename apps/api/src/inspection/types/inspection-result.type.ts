@@ -1,4 +1,4 @@
-import type { Temporal } from 'temporal-spec';
+import type { Temporal } from '@js-temporal/polyfill';
 
 export type InspectionStatus =
   | 'REQUESTED'

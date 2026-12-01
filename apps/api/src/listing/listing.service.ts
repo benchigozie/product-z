@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Temporal as TemporalRuntime } from '@js-temporal/polyfill';
-import type { Temporal } from 'temporal-spec';
+import type { Temporal } from '@js-temporal/polyfill';
 
 import { ListingRepository } from './listing.repository.js';
 import { MatchSuggestionService } from '../match/match-suggestion.service.js';

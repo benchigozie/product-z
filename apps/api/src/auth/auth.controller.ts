@@ -31,13 +31,10 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly userService: UserService,
-  ) { }
+  ) {}
 
   @Post('register')
-  async register(
-    @Body() body: RegisterDto,
-  ) {
-    console.log('Register request body:', body);
+  async register(@Body() body: RegisterDto) {
     return this.authService.register(body);
   }
 
@@ -46,8 +43,6 @@ export class AuthController {
     @Body() body: LoginDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-
-    console.log('Login request body:', body);
     const result = await this.authService.login(body);
 
     response.cookie('session', result.session.token, {
@@ -66,10 +61,7 @@ export class AuthController {
   @UseGuards(SessionAuthGuard)
   async me(@Req() request: Request) {
     const user = await this.userService.findById(request.user!.id);
-
-    return {
-      user,
-    };
+    return { user };
   }
 
   @Post('logout')
@@ -90,9 +82,14 @@ export class AuthController {
       path: '/',
     });
 
-    return {
-      message: 'Logged out successfully',
-    };
+    return { message: 'Logged out successfully' };
+  }
+
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  async googleAuth() {
+    // Passport intercepts and redirects to Google.
+    // This body never executes.
   }
 
   @Get('google/callback')
@@ -117,8 +114,6 @@ export class AuthController {
       path: '/',
     });
 
-    response.redirect(
-      `${process.env.FRONTEND_URL}/dashboard`,
-    );
+    response.redirect(`${process.env.FRONTEND_URL}/dashboard`);
   }
 }
