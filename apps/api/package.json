@@ -32,7 +32,8 @@
     "db:plan": "prisma contract emit && prisma migration plan --from $(cat migrations/app/refs/db.json | jq -r .hash)",
     "db:apply": "prisma db migrate --advance-ref db",
     "login:demo": "curl -sS -X POST http://localhost:4000/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"testuser@gmail.com\",\"password\":\"testpassword123\"}' -c /tmp/cookies.txt | jq .",
-    "test:merge": "NODE_ENV=development vitest run --config ./vitest.config.merge.ts"
+    "test:merge": "NODE_ENV=development vitest run --config ./vitest.config.merge.ts",
+    "db:seed:demo": "NODE_ENV=development tsx prisma/seed-demo.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1169.0",

@@ -13,7 +13,7 @@ import { Type } from 'class-transformer';
 export class ListingPriceDto {
   @IsInt()
   @Min(0)
-  amountKobo!: number;
+  amountNaira!: number;
 
   @IsString()
   currency!: string;
@@ -33,7 +33,7 @@ export class ListingFeeDto {
 
   @IsInt()
   @Min(0)
-  amountKobo!: number;
+  amountNaira!: number;
 
   @IsString()
   currency!: string;

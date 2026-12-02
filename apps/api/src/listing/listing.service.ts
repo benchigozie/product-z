@@ -77,7 +77,7 @@ export class ListingService {
 
     await this.repo.createPrice({
       listingId: listing.id,
-      amount: dto.price.amountKobo,
+      amount: dto.price.amountNaira,
       currency: dto.price.currency,
       period: dto.price.period,
       years: dto.price.years,
@@ -88,7 +88,7 @@ export class ListingService {
         dto.fees.map((f) => ({
           listingId: listing.id,
           type: f.type,
-          amount: f.amountKobo,
+          amount: f.amountNaira,
           currency: f.currency,
           notes: f.notes,
         })),
@@ -219,7 +219,7 @@ export class ListingService {
 
     if (dto.price) {
       await this.repo.replacePrice(id, {
-        amount: dto.price.amountKobo,
+        amount: dto.price.amountNaira,
         currency: dto.price.currency,
         period: dto.price.period,
         years: dto.price.years,
@@ -233,7 +233,7 @@ export class ListingService {
           dto.fees.map((f) => ({
             listingId: id,
             type: f.type,
-            amount: f.amountKobo,
+            amount: f.amountNaira,
             currency: f.currency,
             notes: f.notes,
           })),
@@ -366,6 +366,8 @@ export class ListingService {
       sort: dto.sort,
       cursor: dto.cursor,
       limit: dto.limit ?? 20,
+      minPriceNaira: dto.minPriceNaira,
+      maxPriceNaira: dto.maxPriceNaira,
     });
   }
 

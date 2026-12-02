@@ -43,7 +43,7 @@ describe('ListingService', () => {
         kind: 'RENT',
         title: 'x',
         displayLocation: 'Surulere',
-        price: { amountKobo: 1, currency: 'NGN', period: 'MONTHLY' },
+        price: { amountNaira: 1, currency: 'NGN', period: 'MONTHLY' },
       } as any),
     ).rejects.toThrow(/propertyType, countryId, and stateId/);
   });
@@ -66,7 +66,7 @@ describe('ListingService', () => {
       title: 't',
       displayLocation: 'Surulere',
       propertyId: 'p1',
-      price: { amountKobo: 100, currency: 'NGN', period: 'MONTHLY' },
+      price: { amountNaira: 100, currency: 'NGN', period: 'MONTHLY' },
     } as any);
 
     expect(result.id).toBe('l1');
