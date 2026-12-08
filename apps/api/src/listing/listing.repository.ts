@@ -468,4 +468,66 @@ export class ListingRepository {
       sessionId: data.sessionId ?? null,
     });
   }
+
+  async findCreatorPublicInfo(
+    userId: string,
+    propertyId: string,
+  ): Promise<{
+    id: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+    idVerificationStatus: string;
+    roleOnProperty: 'LANDLORD' | 'AGENT' | 'TENANT' | null;
+    roleVerified: boolean;
+  } | null> {
+    const user = (await this.prisma.db.orm.public.User
+      .where({ id: userId })
+      .first()) as {
+        id: string;
+        idVerificationStatus: string;
+      } | null;
+  
+    if (!user) return null;
+  
+    const profile = (await this.prisma.db.orm.public.UserProfile
+      .where({ userId })
+      .first()) as { displayName: string | null; avatarUrl: string | null } | null;
+  
+    const relationship = (await this.prisma.db.orm.public.UserPropertyRelationship
+      .where({ userId, propertyId })
+      .first()) as {
+        id: string;
+        relationshipType: 'LANDLORD' | 'AGENT' | 'TENANT';
+      } | null;
+  
+    let roleVerified = false;
+    if (relationship) {
+      const verification = await this.prisma.db.orm.public.RelationshipVerification
+        .where({ relationshipId: relationship.id, status: 'VERIFIED' })
+        .first();
+      roleVerified = verification !== null;
+    }
+  
+    return {
+      id: user.id,
+      displayName: profile?.displayName ?? null,
+      avatarUrl: profile?.avatarUrl ?? null,
+      idVerificationStatus: user.idVerificationStatus,
+      roleOnProperty: relationship?.relationshipType ?? null,
+      roleVerified,
+    };
+  }
+
+  async findUserRelationship(userId: string, propertyId: string) {
+    return this.prisma.db.orm.public.UserPropertyRelationship
+      .where({ userId, propertyId })
+      .first();
+  }
+  
+  async isRelationshipVerified(relationshipId: string): Promise<boolean> {
+    const v = await this.prisma.db.orm.public.RelationshipVerification
+      .where({ relationshipId, status: 'VERIFIED' })
+      .first();
+    return v !== null;
+  }
 }

@@ -38,7 +38,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c22f487aa4c2717c0af446ebb11846e767e956ae4a02e0c1cea7563f8af20a2f'>;
+  StorageHashBase<'ea14a38f3b66c4d9f42a7cb0b1f07112a826ea79a38fbd64b5e185f53302c048'>;
 export type ExecutionHash =
   ExecutionHashBase<'39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d'>;
 export type ProfileHash =
@@ -579,6 +579,9 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly role: 'USER' | 'OPS' | 'ADMIN';
+      readonly idVerificationStatus: 'NOT_STARTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+      readonly idVerifiedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly idVerificationNotes: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly UserProfile: {
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -967,6 +970,9 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly deletedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly role: 'USER' | 'OPS' | 'ADMIN';
+      readonly idVerificationStatus: 'NOT_STARTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+      readonly idVerifiedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly idVerificationNotes: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly UserProfile: {
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -1352,6 +1358,9 @@ export type StorageColumnTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly emailVerified: CodecTypes['pg/bool@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly idVerificationNotes: CodecTypes['pg/text@1']['output'] | null;
+      readonly idVerificationStatus: 'NOT_STARTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+      readonly idVerifiedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly role: 'USER' | 'OPS' | 'ADMIN';
       readonly status: 'ACTIVE' | 'SUSPENDED' | 'BANNED' | 'DELETED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1740,6 +1749,9 @@ export type StorageColumnInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly emailVerified: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly idVerificationNotes: CodecTypes['pg/text@1']['input'] | null;
+      readonly idVerificationStatus: 'NOT_STARTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+      readonly idVerifiedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly role: 'USER' | 'OPS' | 'ADMIN';
       readonly status: 'ACTIVE' | 'SUSPENDED' | 'BANNED' | 'DELETED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -4411,6 +4423,25 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/text@1', 'USER'>;
                   };
                 };
+                readonly idVerificationStatus: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NOT_STARTED'>;
+                  };
+                };
+                readonly idVerifiedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly idVerificationNotes: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['email'] }];
@@ -4825,6 +4856,10 @@ type ContractBase = Omit<
                 'INSPECTION_FEE',
                 'OTHER',
               ];
+            };
+            readonly IdVerificationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['NOT_STARTED', 'PENDING', 'VERIFIED', 'REJECTED'];
             };
             readonly InspectionStatus: {
               readonly kind: 'valueSet';
@@ -7701,6 +7736,21 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly idVerificationStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly idVerifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly idVerificationNotes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly availability: {
@@ -7969,6 +8019,9 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly deletedAt: { readonly column: 'deletedAt' };
                 readonly role: { readonly column: 'role' };
+                readonly idVerificationStatus: { readonly column: 'idVerificationStatus' };
+                readonly idVerifiedAt: { readonly column: 'idVerifiedAt' };
+                readonly idVerificationNotes: { readonly column: 'idVerificationNotes' };
               };
             };
           };
@@ -8621,6 +8674,15 @@ type ContractBase = Omit<
               { readonly name: 'TENANT'; readonly value: 'TENANT' },
               { readonly name: 'OPS'; readonly value: 'OPS' },
               { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+            ];
+          };
+          readonly IdVerificationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'NOT_STARTED'; readonly value: 'NOT_STARTED' },
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'VERIFIED'; readonly value: 'VERIFIED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             ];
           };
         };

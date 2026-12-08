@@ -278,6 +278,28 @@ try {
       })) as { id: string };
     }
 
+        // Ensure the verifier has a verified LANDLORD relationship so they can publish
+        const existingRel = await db.orm.public.UserPropertyRelationship
+        .where({ userId: verifierId, propertyId: property.id })
+        .first();
+  
+      if (!existingRel) {
+        const rel = (await db.orm.public.UserPropertyRelationship.create({
+          userId: verifierId,
+          propertyId: property.id,
+          relationshipType: 'LANDLORD',
+          startedAt: Temporal.Now.instant(),
+          startedAtPrecision: 'DAY',
+        })) as { id: string };
+  
+        await db.orm.public.RelationshipVerification.create({
+          relationshipId: rel.id,
+          status: 'VERIFIED',
+          method: 'ADMIN_REVIEW',
+          verifiedAt: Temporal.Now.instant(),
+        });
+      }
+
     if (seed.hasIntelligence && seed.auditScore != null && seed.auditCategories) {
       const existingIntel = await db.orm.public.Intelligence
         .where({ propertyId: property.id })

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "column.public.user.idVerificationNotes",
+    "label": "Add column \"idVerificationNotes\" to \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "idVerificationNotes",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"idVerificationNotes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerificationNotes"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"idVerificationNotes\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD COLUMN \"idVerificationNotes\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"idVerificationNotes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerificationNotes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.user.idVerificationStatus",
+    "label": "Add column \"idVerificationStatus\" to \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "idVerificationStatus",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"idVerificationStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerificationStatus"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"idVerificationStatus\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD COLUMN \"idVerificationStatus\" text DEFAULT 'NOT_STARTED' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"idVerificationStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerificationStatus"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.user.idVerifiedAt",
+    "label": "Add column \"idVerifiedAt\" to \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "idVerifiedAt",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"idVerifiedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerifiedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"idVerifiedAt\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD COLUMN \"idVerifiedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"idVerifiedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "idVerifiedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.user.user_idVerificationStatus_check_3dab1b57",
+    "label": "Add check constraint \"user_idVerificationStatus_check_3dab1b57\" on \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "user_idVerificationStatus_check_3dab1b57",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_idVerificationStatus_check_3dab1b57\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_idVerificationStatus_check_3dab1b57",
+          "public",
+          "\"public\".\"user\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"user_idVerificationStatus_check_3dab1b57\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD CONSTRAINT \"user_idVerificationStatus_check_3dab1b57\" CHECK (\"idVerificationStatus\" IN ('NOT_STARTED', 'PENDING', 'VERIFIED', 'REJECTED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"user_idVerificationStatus_check_3dab1b57\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_idVerificationStatus_check_3dab1b57",
+          "public",
+          "\"public\".\"user\""
+        ]
+      }
+    ]
+  }
+]

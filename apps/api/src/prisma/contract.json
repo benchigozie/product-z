@@ -167,6 +167,27 @@
               }
             ]
           },
+          "IdVerificationStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "NOT_STARTED",
+                "value": "NOT_STARTED"
+              },
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "VERIFIED",
+                "value": "VERIFIED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              }
+            ]
+          },
           "InspectionStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -4954,6 +4975,33 @@
                   "kind": "scalar"
                 }
               },
+              "idVerificationNotes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "idVerificationStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "IdVerificationStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "idVerifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -5351,6 +5399,15 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "idVerificationNotes": {
+                  "column": "idVerificationNotes"
+                },
+                "idVerificationStatus": {
+                  "column": "idVerificationStatus"
+                },
+                "idVerifiedAt": {
+                  "column": "idVerifiedAt"
                 },
                 "role": {
                   "column": "role"
@@ -9457,6 +9514,11 @@
             "user": {
               "checks": [
                 {
+                  "expression": "\"idVerificationStatus\" IN ('NOT_STARTED', 'PENDING', 'VERIFIED', 'REJECTED')",
+                  "name": "user_idVerificationStatus_check_3dab1b57",
+                  "prefix": "user_idVerificationStatus_check"
+                },
+                {
                   "expression": "\"role\" IN ('USER', 'OPS', 'ADMIN')",
                   "name": "user_role_check_ec757639",
                   "prefix": "user_role_check"
@@ -9500,6 +9562,31 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "idVerificationNotes": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "idVerificationStatus": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "NOT_STARTED"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "IdVerificationStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "idVerifiedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "role": {
                   "codecId": "pg/text@1",
@@ -10127,6 +10214,15 @@
                 "OTHER"
               ]
             },
+            "IdVerificationStatus": {
+              "kind": "valueSet",
+              "values": [
+                "NOT_STARTED",
+                "PENDING",
+                "VERIFIED",
+                "REJECTED"
+              ]
+            },
             "InspectionStatus": {
               "kind": "valueSet",
               "values": [
@@ -10400,7 +10496,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c22f487aa4c2717c0af446ebb11846e767e956ae4a02e0c1cea7563f8af20a2f"
+    "storageHash": "ea14a38f3b66c4d9f42a7cb0b1f07112a826ea79a38fbd64b5e185f53302c048"
   },
   "execution": {
     "executionHash": "39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d",

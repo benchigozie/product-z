@@ -324,6 +324,69 @@ export function ListingDetailView({ listing }: { listing: ListingDetail }) {
                     </section>
                 )}
 
+                                {/* Creator & Verifications */}
+                                {listing.creator && (
+                    <section>
+                        <h2 className="mb-3 text-base font-semibold text-primary-text">
+                            Verifications
+                        </h2>
+                        <div className="rounded-2xl border border-outline-color bg-white p-5 space-y-3">
+                            {/* Creator */}
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+                                    {(listing.creator.displayName ?? '?').charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-secondary-text">Listed by</p>
+                                    <p className="truncate text-sm font-semibold text-primary-text">
+                                        {listing.creator.displayName ?? 'Anonymous'}
+                                        {listing.creator.roleOnProperty === 'LANDLORD' && listing.creator.roleVerified && (
+                                            <span className="ml-2 text-xs font-medium text-primary">Landlord</span>
+                                        )}
+                                        {listing.creator.roleOnProperty === 'AGENT' && (
+                                            <span className="ml-2 text-xs font-medium text-secondary-text">Agent</span>
+                                        )}
+                                        {listing.creator.roleOnProperty === 'TENANT' && listing.creator.roleVerified && (
+                                            <span className="ml-2 text-xs font-medium text-primary">Tenant</span>
+                                        )}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Verified checks */}
+                            <div className="space-y-2 border-t border-outline-color pt-3">
+                                {listing.creator.roleVerified && listing.creator.roleOnProperty && (
+                                    <div className="flex items-center gap-2 text-sm text-primary-text">
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                                        <span className="capitalize">{listing.creator.roleOnProperty.toLowerCase()} relationship verified</span>
+                                    </div>
+                                )}
+                                {listing.creator.idVerificationStatus === 'VERIFIED' && (
+                                    <div className="flex items-center gap-2 text-sm text-primary-text">
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                                        <span>ID verified</span>
+                                    </div>
+                                )}
+                                {listing.verification && (
+                                    <div className="flex items-center gap-2 text-sm text-primary-text">
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                                        <span>
+                                            Listing audited{listing.verification.publishedAt ? ` · ${formatDate(listing.verification.publishedAt)}` : ''}
+                                        </span>
+                                    </div>
+                                )}
+                                {!listing.creator.roleVerified &&
+                                    listing.creator.idVerificationStatus !== 'VERIFIED' &&
+                                    !listing.verification && (
+                                        <p className="text-sm text-secondary-text">
+                                            No verifications on record for this listing.
+                                        </p>
+                                    )}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
                 {/* Mobile Fees (Hidden on Desktop) */}
                 {listing.fees.length > 0 && (
                     <section className="block lg:hidden border-t border-outline-color pt-6">

@@ -7,14 +7,17 @@ import { PropertyService } from './property.service.js';
 import { PropertyIntelligenceService } from './intelligence.service.js';
 import { IntelligenceModule } from '../intelligence/intelligence.module.js';
 import { ObservationModule } from '../observation/observation.module.js';
+import { PropertyRoleController } from './property-role.controller.js';
+import { SessionModule } from '../session/session.module.js';
 
 
 
 @Module({
-    imports: [IntelligenceModule, ObservationModule],
+    imports: [IntelligenceModule, ObservationModule, SessionModule],
     controllers: [
         PropertyIntelligenceController,
         PropertyController,
+        PropertyRoleController,
     ],
     providers: [
         PropertyRepository,

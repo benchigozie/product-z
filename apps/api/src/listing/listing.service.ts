@@ -155,11 +155,9 @@ export class ListingService {
   // Updated to include Intelligence, Observations, and Verification
   async getById(id: string): Promise<ListingDetail> {
     const listing = await this.repo.findById(id);
-    if (!listing) {
-      throw new NotFoundException('Listing not found');
-    }
-
-    const [price, fees, media, intelligence, observations, verification] =
+    if (!listing) throw new NotFoundException('Listing not found');
+  
+    const [price, fees, media, intelligence, observations, verification, creator] =
       await Promise.all([
         this.repo.findPriceByListingId(id),
         this.repo.findFeesByListingId(id),
@@ -167,8 +165,9 @@ export class ListingService {
         this.repo.findIntelligenceByPropertyId(listing.propertyId),
         this.repo.findObservationsByPropertyId(listing.propertyId),
         this.repo.findPublishedVerificationByPropertyId(listing.propertyId),
+        this.repo.findCreatorPublicInfo(listing.createdByUserId, listing.propertyId),
       ]);
-
+  
     return {
       ...listing,
       price,
@@ -177,6 +176,7 @@ export class ListingService {
       intelligence,
       observations,
       verification,
+      creator,
     };
   }
 
@@ -274,14 +274,43 @@ export class ListingService {
       throw new ConflictException('Only DRAFT listings can be published');
     }
 
+    // --- Relationship verification gate ---
+    const relationship = (await this.repo.findUserRelationship(
+      userId,
+      listing.propertyId,
+    )) as { id: string; relationshipType: string } | null;
+
+    if (!relationship) {
+      throw new ForbiddenException(
+        'You must have a relationship to this property before publishing.',
+      );
+    }
+
+    if (
+      relationship.relationshipType === 'LANDLORD' ||
+      relationship.relationshipType === 'TENANT'
+    ) {
+      const verified = await this.repo.isRelationshipVerified(
+        relationship.id,
+      );
+      if (!verified) {
+        throw new ForbiddenException(
+          `Your ${relationship.relationshipType.toLowerCase()} relationship must be verified before publishing.`,
+        );
+      }
+    }
+    // --------------------------------------
+
     const [price, media] = await Promise.all([
       this.repo.findPriceByListingId(id),
       this.repo.findMediaByListingId(id),
     ]);
 
     if (!price) throw new BadRequestException('A price is required to publish');
-    if (media.length === 0) throw new BadRequestException('At least one photo is required to publish');
-    if (!listing.displayLocation) throw new BadRequestException('displayLocation is required to publish');
+    if (media.length === 0)
+      throw new BadRequestException('At least one photo is required to publish');
+    if (!listing.displayLocation)
+      throw new BadRequestException('displayLocation is required to publish');
 
     const now = TemporalRuntime.Now.instant();
     const expiresAt = listing.expiresAt ?? now.add({ hours: 24 * 30 });
@@ -294,7 +323,7 @@ export class ListingService {
 
     return this.getById(id);
   }
-
+  
   async pause(userId: string, id: string): Promise<ListingDetail> {
     return this.transition(userId, id, 'ACTIVE', 'PAUSED');
   }

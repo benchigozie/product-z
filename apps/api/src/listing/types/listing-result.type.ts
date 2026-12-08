@@ -106,6 +106,16 @@ export type ListingDetail = ListingRow & {
   intelligence: IntelligenceRow | null;
   observations: ObservationRow[];
   verification: VerificationRow | null;
+  creator: {
+    id: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+    idVerificationStatus: string;
+    roleOnProperty: 'LANDLORD' | 'AGENT' | 'TENANT' | null;
+    roleVerified: boolean;
+  } | null;
+
+  
 };
 
 export type ListingBrowseItem = {

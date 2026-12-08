@@ -101,6 +101,15 @@ export type ListingDetail = {
     recordingUrl: string | null;
     publishedAt: string | null;
   } | null;
+
+  creator: {
+    id: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+    idVerificationStatus: 'NOT_STARTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+    roleOnProperty: 'LANDLORD' | 'AGENT' | 'TENANT' | null;
+    roleVerified: boolean;
+  } | null;
 };
 
 export function getListing(id: string): Promise<ListingDetail> {

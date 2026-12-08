@@ -229,6 +229,10 @@ model User {
 
   propertiesCreated Property[] @relation("PropertyCreatedBy")
 
+  idVerificationStatus IdVerificationStatus @default(NOT_STARTED)
+  idVerifiedAt         DateTime?
+  idVerificationNotes  String?
+
 }
 
 
@@ -1060,3 +1064,14 @@ model MatchSuggestion {
   @@index([sourcePropertyId])
   @@index([candidatePropertyId])
 }
+
+
+
+enum IdVerificationStatus {
+  @@type("pg/text@1")
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
