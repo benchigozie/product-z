@@ -30,8 +30,6 @@ export class ListingService {
     private readonly matchSuggestionService: MatchSuggestionService,
   ) {}
 
-  // ---------- Property search (dedup flow) ----------
-
   async searchProperties(params: { stateId: string; q: string }) {
     const rows = await this.repo.searchProperties(params);
     return rows.map((p) => ({
@@ -48,13 +46,9 @@ export class ListingService {
     }));
   }
 
-  // ---------- Create ----------
-
   async create(userId: string, dto: CreateListingDto): Promise<ListingDetail> {
     const propertyId = await this.resolveProperty(userId, dto);
 
-    // Temporal.Instant cannot add calendar units (days are ambiguous without a
-    // time zone), so express the window in hours.
     const expiresAt = dto.expiresInDays
       ? (TemporalRuntime.Now.instant().add({
           hours: dto.expiresInDays * 24,
@@ -102,7 +96,6 @@ export class ListingService {
       });
     }
 
-    // Fire-and-forget dedup pass; failure must not fail listing creation.
     void this.matchSuggestionService
       .generateForProperty(propertyId)
       .catch((err) => {
@@ -121,9 +114,7 @@ export class ListingService {
   ): Promise<string> {
     if (dto.propertyId) {
       const property = await this.repo.findPropertyById(dto.propertyId);
-      if (!property) {
-        throw new NotFoundException('Property not found');
-      }
+      if (!property) throw new NotFoundException('Property not found');
       if (property.mergedIntoId) {
         throw new BadRequestException(
           'Property has been merged into another; use the target property.',
@@ -160,24 +151,32 @@ export class ListingService {
   }
 
   // ---------- Read ----------
-
+  
+  // Updated to include Intelligence, Observations, and Verification
   async getById(id: string): Promise<ListingDetail> {
     const listing = await this.repo.findById(id);
     if (!listing) {
       throw new NotFoundException('Listing not found');
     }
 
-    const [price, fees, media] = await Promise.all([
-      this.repo.findPriceByListingId(id),
-      this.repo.findFeesByListingId(id),
-      this.repo.findMediaByListingId(id),
-    ]);
+    const [price, fees, media, intelligence, observations, verification] =
+      await Promise.all([
+        this.repo.findPriceByListingId(id),
+        this.repo.findFeesByListingId(id),
+        this.repo.findMediaByListingId(id),
+        this.repo.findIntelligenceByPropertyId(listing.propertyId),
+        this.repo.findObservationsByPropertyId(listing.propertyId),
+        this.repo.findPublishedVerificationByPropertyId(listing.propertyId),
+      ]);
 
     return {
       ...listing,
       price,
       fees,
       media,
+      intelligence,
+      observations,
+      verification,
     };
   }
 
@@ -185,9 +184,7 @@ export class ListingService {
 
   async update(userId: string, id: string, dto: UpdateListingDto) {
     const listing = await this.repo.findById(id);
-    if (!listing) {
-      throw new NotFoundException('Listing not found');
-    }
+    if (!listing) throw new NotFoundException('Listing not found');
 
     await this.assertCanManage(userId, listing);
 
@@ -282,17 +279,9 @@ export class ListingService {
       this.repo.findMediaByListingId(id),
     ]);
 
-    if (!price) {
-      throw new BadRequestException('A price is required to publish');
-    }
-    if (media.length === 0) {
-      throw new BadRequestException(
-        'At least one photo is required to publish',
-      );
-    }
-    if (!listing.displayLocation) {
-      throw new BadRequestException('displayLocation is required to publish');
-    }
+    if (!price) throw new BadRequestException('A price is required to publish');
+    if (media.length === 0) throw new BadRequestException('At least one photo is required to publish');
+    if (!listing.displayLocation) throw new BadRequestException('displayLocation is required to publish');
 
     const now = TemporalRuntime.Now.instant();
     const expiresAt = listing.expiresAt ?? now.add({ hours: 24 * 30 });
@@ -319,12 +308,8 @@ export class ListingService {
     if (!listing) throw new NotFoundException('Listing not found');
     await this.assertCanManage(userId, listing);
 
-    if (
-      !['ACTIVE', 'PAUSED', 'DRAFT', 'PENDING_REVIEW'].includes(listing.status)
-    ) {
-      throw new ConflictException(
-        `Cannot withdraw from status ${listing.status}`,
-      );
+    if (!['ACTIVE', 'PAUSED', 'DRAFT', 'PENDING_REVIEW'].includes(listing.status)) {
+      throw new ConflictException(`Cannot withdraw from status ${listing.status}`);
     }
 
     await this.repo.updateStatus(id, 'WITHDRAWN');
@@ -346,9 +331,7 @@ export class ListingService {
     await this.assertCanManage(userId, listing);
 
     if (listing.status !== from) {
-      throw new ConflictException(
-        `Expected status ${from}, got ${listing.status}`,
-      );
+      throw new ConflictException(`Expected status ${from}, got ${listing.status}`);
     }
 
     await this.repo.updateStatus(id, to);
@@ -397,49 +380,39 @@ export class ListingService {
   async flag(userId: string, id: string, reason: string): Promise<ListingDetail> {
     const listing = await this.repo.findById(id);
     if (!listing) throw new NotFoundException('Listing not found');
-  
     if (listing.status !== 'ACTIVE' && listing.status !== 'PAUSED') {
-      throw new ConflictException(
-        `Cannot flag from status ${listing.status}`,
-      );
+      throw new ConflictException(`Cannot flag from status ${listing.status}`);
     }
-  
     await this.repo.updateListing(id, {
       status: 'PENDING_REVIEW',
       flaggedAt: TemporalRuntime.Now.instant(),
       flaggedByUserId: userId,
       flagReason: reason,
     });
-  
     return this.getById(id);
   }
   
   async approve(userId: string, id: string): Promise<ListingDetail> {
     const listing = await this.repo.findById(id);
     if (!listing) throw new NotFoundException('Listing not found');
-  
     if (listing.status !== 'PENDING_REVIEW') {
       throw new ConflictException('Only PENDING_REVIEW listings can be approved');
     }
-  
     await this.repo.updateListing(id, {
       status: 'ACTIVE',
       flaggedAt: null,
       flaggedByUserId: null,
       flagReason: null,
     });
-  
     return this.getById(id);
   }
   
   async reject(userId: string, id: string): Promise<ListingDetail> {
     const listing = await this.repo.findById(id);
     if (!listing) throw new NotFoundException('Listing not found');
-  
     if (listing.status !== 'PENDING_REVIEW') {
       throw new ConflictException('Only PENDING_REVIEW listings can be rejected');
     }
-  
     await this.repo.updateStatus(id, 'WITHDRAWN');
     return this.getById(id);
   }

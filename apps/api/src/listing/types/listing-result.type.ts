@@ -1,3 +1,5 @@
+import type { Temporal } from '@js-temporal/polyfill';
+
 export type ListingKind = 'RENT' | 'SALE';
 export type ListingStatus =
   | 'DRAFT'
@@ -9,6 +11,13 @@ export type ListingStatus =
   | 'WITHDRAWN';
 
 export type PricePeriod = 'MONTHLY' | 'YEARLY' | 'TOTAL';
+
+export type PropertyType =
+  | 'ESTATE' | 'COMPOUND' | 'BUILDING' | 'HOUSE' | 'APARTMENT'
+  | 'HOSTEL' | 'UNIT' | 'SHOP' | 'OFFICE' | 'WAREHOUSE' | 'LAND';
+
+export type FeeType =
+  | 'LEGAL' | 'CAUTION' | 'SERVICE_CHARGE' | 'AGENCY' | 'INSPECTION_FEE' | 'OTHER';
 
 export type ListingRow = {
   id: string;
@@ -24,14 +33,14 @@ export type ListingRow = {
   sizeSqm: number | null;
   features: unknown;
   inspectionFeeDiscouraged: boolean;
-  publishedAt: Date | null;
-  expiresAt: Date | null;
-  flaggedAt: Date | null;
+  publishedAt: Temporal.Instant | null;
+  expiresAt: Temporal.Instant | null;
+  flaggedAt: Temporal.Instant | null;
   flaggedByUserId: string | null;
   flagReason: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt: Date | null;
+  createdAt: Temporal.Instant;
+  updatedAt: Temporal.Instant;
+  deletedAt: Temporal.Instant | null;
 };
 
 export type ListingPriceRow = {
@@ -41,8 +50,8 @@ export type ListingPriceRow = {
   currency: string;
   period: PricePeriod;
   years: number | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Temporal.Instant;
+  updatedAt: Temporal.Instant;
 };
 
 export type ListingFeeRow = {
@@ -52,7 +61,7 @@ export type ListingFeeRow = {
   amount: number;
   currency: string;
   notes: string | null;
-  createdAt: Date;
+  createdAt: Temporal.Instant;
 };
 
 export type ListingMediaRow = {
@@ -61,26 +70,47 @@ export type ListingMediaRow = {
   mediaId: string;
   sortOrder: number;
   caption: string | null;
-  createdAt: Date;
+  createdAt: Temporal.Instant;
+  url: string; // Added: we need the actual URL for the frontend
+};
+
+export type IntelligenceRow = {
+  id: string;
+  propertyId: string | null;
+  status: string;
+  overall: unknown;
+  categories: unknown;
+  considerations: unknown;
+  computedAt: Temporal.Instant | null;
+};
+
+export type ObservationRow = {
+  id: string;
+  category: string;
+  description: string | null;
+  observedAt: Temporal.Instant;
+  userId: string | null;
+};
+
+export type VerificationRow = {
+  id: string;
+  recordingUrl: string | null;
+  publishedAt: Temporal.Instant | null;
+  recordingDurationSeconds: number | null;
 };
 
 export type ListingDetail = ListingRow & {
   price: ListingPriceRow | null;
   fees: ListingFeeRow[];
   media: ListingMediaRow[];
+  intelligence: IntelligenceRow | null;
+  observations: ObservationRow[];
+  verification: VerificationRow | null;
 };
-
-export type PropertyType =
-  | 'ESTATE' | 'COMPOUND' | 'BUILDING' | 'HOUSE' | 'APARTMENT'
-  | 'HOSTEL' | 'UNIT' | 'SHOP' | 'OFFICE' | 'WAREHOUSE' | 'LAND';
-
-export type FeeType =
-  | 'LEGAL' | 'CAUTION' | 'SERVICE_CHARGE' | 'AGENCY' | 'INSPECTION_FEE' | 'OTHER';
-
 
 export type ListingBrowseItem = {
   id: string;
-  kind: 'RENT' | 'SALE';
+  kind: ListingKind;
   title: string;
   displayLocation: string;
   bedrooms: number | null;
@@ -89,14 +119,14 @@ export type ListingBrowseItem = {
   price: {
     amount: number;
     currency: string;
-    period: 'MONTHLY' | 'YEARLY' | 'TOTAL';
+    period: PricePeriod;
     years: number | null;
   } | null;
   hasInspectionFee: boolean;
   primaryPhotoUrl: string | null;
-  publishedAt: Date | null;
+  publishedAt: Temporal.Instant | null;
   isVerified: boolean;
-  lastAuditedAt: unknown;   // Temporal.Instant or null
+  lastAuditedAt: Temporal.Instant | null;
   hasWalkthrough: boolean;
   auditScore: number | null;
   auditBreakdown: {

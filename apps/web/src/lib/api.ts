@@ -15,6 +15,9 @@ export async function apiFetch<T>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+    // RSC pages must always fetch live data. Without this, Next 16 caches
+    // fetch responses and filter changes return stale data.
+    cache: options.cache ?? 'no-store',
   });
 
   if (!response.ok) {

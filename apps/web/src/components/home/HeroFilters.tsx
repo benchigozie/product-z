@@ -2,7 +2,7 @@
 
 import { AlertCircle, BedDouble } from 'lucide-react';
 
-import { parsePriceToKobo } from '@/lib/price';
+import { parsePriceToNaira } from '@/lib/price';
 
 export type ListingKind = 'RENT' | 'SALE';
 
@@ -68,14 +68,12 @@ export function HeroFilters({ state, onChange }: Props) {
     onChange({ ...state, propertyTypes: next });
   }
 
-  // Inline price validation: shows an error message under the price inputs
-  // when a value is typed but can't be parsed, or when min > max.
   const priceError = (() => {
     const minRaw = state.minPriceInput.trim();
     const maxRaw = state.maxPriceInput.trim();
 
-    const min = minRaw ? parsePriceToKobo(minRaw) : null;
-    const max = maxRaw ? parsePriceToKobo(maxRaw) : null;
+    const min = minRaw ? parsePriceToNaira(minRaw) : null;
+    const max = maxRaw ? parsePriceToNaira(maxRaw) : null;
 
     if (minRaw && min === null) {
       return `Couldn't read "${minRaw}" — try 500k or 5m`;
@@ -176,7 +174,11 @@ export function HeroFilters({ state, onChange }: Props) {
           <PriceInput
             label="Min"
             showLabelOnMobile
-            invalid={!!priceError && state.minPriceInput.trim().length > 0 && parsePriceToKobo(state.minPriceInput.trim()) === null}
+            invalid={
+              !!priceError &&
+              state.minPriceInput.trim().length > 0 &&
+              parsePriceToNaira(state.minPriceInput.trim()) === null
+            }
             value={state.minPriceInput}
             onChange={(v) => onChange({ ...state, minPriceInput: v })}
             placeholder="e.g. 500k"
@@ -185,7 +187,11 @@ export function HeroFilters({ state, onChange }: Props) {
           <PriceInput
             label="Max"
             showLabelOnMobile
-            invalid={!!priceError && state.maxPriceInput.trim().length > 0 && parsePriceToKobo(state.maxPriceInput.trim()) === null}
+            invalid={
+              !!priceError &&
+              state.maxPriceInput.trim().length > 0 &&
+              parsePriceToNaira(state.maxPriceInput.trim()) === null
+            }
             value={state.maxPriceInput}
             onChange={(v) => onChange({ ...state, maxPriceInput: v })}
             placeholder="e.g. 5m"

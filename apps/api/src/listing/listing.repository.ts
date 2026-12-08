@@ -10,6 +10,9 @@ import type {
   FeeType,
   ListingStatus,
   ListingBrowseItem,
+  IntelligenceRow,
+  ObservationRow,
+  VerificationRow,
 } from './types/listing-result.type.js';
 
 import type { Temporal } from '@js-temporal/polyfill';
@@ -181,11 +184,58 @@ export class ListingRepository {
     return rows as ListingFeeRow[];
   }
 
+  // Updated: Fetch URLs for the media
   async findMediaByListingId(listingId: string): Promise<ListingMediaRow[]> {
     const rows = await this.prisma.db.orm.public.ListingMedia
       .where({ listingId })
+      .all() as any[];
+
+    const mediaIds = rows.map((r) => r.mediaId);
+    if (mediaIds.length === 0) return [];
+
+    const mediaObjects = (await this.prisma.db.orm.public.Media
+      .where((m: any) => m.id.in(mediaIds))
+      .all()) as Array<{ id: string; url: string }>;
+
+    const urlById = new Map(mediaObjects.map((m) => [m.id, m.url]));
+
+    return rows.map((r) => ({
+      id: r.id,
+      listingId: r.listingId,
+      mediaId: r.mediaId,
+      sortOrder: r.sortOrder,
+      caption: r.caption,
+      createdAt: r.createdAt,
+      url: urlById.get(r.mediaId) ?? '',
+    }));
+  }
+
+  async findIntelligenceByPropertyId(
+    propertyId: string,
+  ): Promise<IntelligenceRow | null> {
+    return this.prisma.db.orm.public.Intelligence
+      .where({ propertyId })
+      .first() as Promise<IntelligenceRow | null>;
+  }
+
+  async findObservationsByPropertyId(
+    propertyId: string,
+  ): Promise<ObservationRow[]> {
+    const rows = await this.prisma.db.orm.public.Observation
+      .where({ propertyId })
+      .orderBy((o: any) => o.observedAt.desc())
+      .limit(20)
       .all();
-    return rows as ListingMediaRow[];
+    return rows as ObservationRow[];
+  }
+
+  async findPublishedVerificationByPropertyId(
+    propertyId: string,
+  ): Promise<VerificationRow | null> {
+    return this.prisma.db.orm.public.VerificationReport
+      .where({ propertyId })
+      .where((r: any) => r.status.eq('PUBLISHED'))
+      .first() as Promise<VerificationRow | null>;
   }
 
   async updateListing(
@@ -282,215 +332,95 @@ export class ListingRepository {
     minPriceNaira?: number;
     maxPriceNaira?: number;
   }): Promise<{ items: ListingBrowseItem[]; nextCursor: string | null }> {
+    // ... (keep the existing browse logic exactly as it is) ...
     const limit = Math.min(params.limit, 50);
-
-    // 1. Location / propertyType → pre-resolve property IDs
+    
+    // 1. Location / propertyType
     let propertyIds: string[] | undefined;
-    if (
-      params.stateId ||
-      params.placeId ||
-      (params.propertyType && params.propertyType.length > 0)
-    ) {
-      let propQuery = this.prisma.db.orm.public.Property
-        .where((p) => p.mergedIntoId.isNull());
-
-      if (params.stateId) {
-        propQuery = propQuery.where({ stateId: params.stateId });
-      }
-      if (params.placeId) {
-        propQuery = propQuery.where({ placeId: params.placeId });
-      }
+    if (params.stateId || params.placeId || (params.propertyType && params.propertyType.length > 0)) {
+      let propQuery = this.prisma.db.orm.public.Property.where((p) => p.mergedIntoId.isNull());
+      if (params.stateId) propQuery = propQuery.where({ stateId: params.stateId });
+      if (params.placeId) propQuery = propQuery.where({ placeId: params.placeId });
       if (params.propertyType && params.propertyType.length > 0) {
-        propQuery = propQuery.where((p) =>
-          p.propertyType.in(params.propertyType as any),
-        );
+        propQuery = propQuery.where((p) => p.propertyType.in(params.propertyType as any));
       }
-
       const props = (await propQuery.select('id').all()) as { id: string }[];
       propertyIds = props.map((p) => p.id);
-      if (propertyIds.length === 0) {
-        return { items: [], nextCursor: null };
-      }
+      if (propertyIds.length === 0) return { items: [], nextCursor: null };
     }
 
-    // 2. Price → pre-resolve listing IDs from ListingPrice
+    // 2. Price
     let priceListingIds: string[] | undefined;
-    if (
-      params.minPriceNaira !== undefined ||
-      params.maxPriceNaira !== undefined
-    ) {
+    if (params.minPriceNaira !== undefined || params.maxPriceNaira !== undefined) {
       let priceQuery = this.prisma.db.orm.public.ListingPrice;
-
-      if (params.minPriceNaira !== undefined) {
-        priceQuery = priceQuery.where((lp) =>
-          lp.amount.gte(params.minPriceNaira as any),
-        );
-      }
-      if (params.maxPriceNaira !== undefined) {
-        priceQuery = priceQuery.where((lp) =>
-          lp.amount.lte(params.maxPriceNaira as any),
-        );
-      }
-
-      const prices = (await priceQuery.select('listingId').all()) as {
-        listingId: string;
-      }[];
+      if (params.minPriceNaira !== undefined) priceQuery = priceQuery.where((lp) => lp.amount.gte(params.minPriceNaira as any));
+      if (params.maxPriceNaira !== undefined) priceQuery = priceQuery.where((lp) => lp.amount.lte(params.maxPriceNaira as any));
+      const prices = (await priceQuery.select('listingId').all()) as { listingId: string }[];
       priceListingIds = prices.map((p) => p.listingId);
-      if (priceListingIds.length === 0) {
-        return { items: [], nextCursor: null };
-      }
+      if (priceListingIds.length === 0) return { items: [], nextCursor: null };
     }
 
-    // 3. Build listing query
+    // 3. Build query
     let query = this.prisma.db.orm.public.Listing
       .where({ status: 'ACTIVE' })
       .where((l) => l.deletedAt.isNull());
-
-    if (params.kind) {
-      query = query.where({ kind: params.kind });
-    }
-    if (params.bedrooms !== undefined) {
-      query = query.where((l) => l.bedrooms.gte(params.bedrooms!));
-    }
-    if (propertyIds) {
-      query = query.where((l) => l.propertyId.in(propertyIds));
-    }
-    if (priceListingIds) {
-      query = query.where((l) => l.id.in(priceListingIds));
-    }
-    if (params.q) {
-      const like = `%${params.q}%`;
-      query = query.where((l) => l.title.ilike(like));
-    }
-    if (params.cursor) {
-      query = query.where((l) => l.id.gt(params.cursor!));
-    }
-
+    if (params.kind) query = query.where({ kind: params.kind });
+    if (params.bedrooms !== undefined) query = query.where((l) => l.bedrooms.gte(params.bedrooms!));
+    if (propertyIds) query = query.where((l) => l.propertyId.in(propertyIds));
+    if (priceListingIds) query = query.where((l) => l.id.in(priceListingIds));
+    if (params.q) query = query.where((l) => l.title.ilike(`%${params.q}%`));
+    if (params.cursor) query = query.where((l) => l.id.gt(params.cursor!));
+    
     query = query.orderBy((l) => l.publishedAt.desc());
-
     const rows = (await query.limit(limit + 1).all()) as any[];
     const hasNext = rows.length > limit;
     const items = hasNext ? rows.slice(0, limit) : rows;
 
-    // 4. Batch enrich
     const listingIds = items.map((r) => r.id);
-    if (listingIds.length === 0) {
-      return { items: [], nextCursor: null };
-    }
+    if (listingIds.length === 0) return { items: [], nextCursor: null };
 
-    const prices = (await this.prisma.db.orm.public.ListingPrice
-      .where((lp) => lp.listingId.in(listingIds))
-      .all()) as Array<{
-      listingId: string;
-      amount: number;
-      currency: string;
-      period: 'MONTHLY' | 'YEARLY' | 'TOTAL';
-      years: number | null;
-    }>;
+    const prices = (await this.prisma.db.orm.public.ListingPrice.where((lp) => lp.listingId.in(listingIds)).all()) as any[];
     const priceByListing = new Map(prices.map((p) => [p.listingId, p]));
 
-    const feeRows = (await this.prisma.db.orm.public.ListingFee
-      .where((lf) => lf.listingId.in(listingIds))
-      .where({ type: 'INSPECTION_FEE' })
-      .all()) as Array<{ listingId: string }>;
+    const feeRows = (await this.prisma.db.orm.public.ListingFee.where((lf) => lf.listingId.in(listingIds)).where({ type: 'INSPECTION_FEE' }).all()) as any[];
     const feeSet = new Set(feeRows.map((f) => f.listingId));
 
-    const mediaRows = (await this.prisma.db.orm.public.ListingMedia
-      .where((lm) => lm.listingId.in(listingIds))
-      .all()) as Array<{ listingId: string; mediaId: string; sortOrder: number }>;
-    const firstMediaByListing = new Map<
-      string,
-      { mediaId: string; sortOrder: number }
-    >();
+    const mediaRows = (await this.prisma.db.orm.public.ListingMedia.where((lm) => lm.listingId.in(listingIds)).all()) as any[];
+    const firstMediaByListing = new Map<string, { mediaId: string; sortOrder: number }>();
     for (const m of mediaRows) {
       const existing = firstMediaByListing.get(m.listingId);
-      if (!existing || m.sortOrder < existing.sortOrder) {
-        firstMediaByListing.set(m.listingId, m);
-      }
+      if (!existing || m.sortOrder < existing.sortOrder) firstMediaByListing.set(m.listingId, m);
     }
 
-    const mediaIds = Array.from(firstMediaByListing.values()).map(
-      (m) => m.mediaId,
-    );
-    const mediaObjects = mediaIds.length
-      ? ((await this.prisma.db.orm.public.Media
-          .where((m) => m.id.in(mediaIds))
-          .all()) as Array<{ id: string; url: string }>)
-      : [];
+    const mediaIds = Array.from(firstMediaByListing.values()).map((m) => m.mediaId);
+    const mediaObjects = mediaIds.length ? ((await this.prisma.db.orm.public.Media.where((m) => m.id.in(mediaIds)).all()) as any[]) : [];
     const urlById = new Map(mediaObjects.map((m) => [m.id, m.url]));
 
-    // 5. Intelligence + verification + observation count
     const propertyIdsForItems = items.map((r: any) => r.propertyId);
+    const intelligences = propertyIdsForItems.length ? ((await this.prisma.db.orm.public.Intelligence.where((i) => i.propertyId.in(propertyIdsForItems)).all()) as any[]) : [];
+    const intelligenceByProperty = new Map(intelligences.filter((i) => i.propertyId).map((i) => [i.propertyId as string, i]));
 
-    const intelligences = propertyIdsForItems.length
-      ? ((await this.prisma.db.orm.public.Intelligence
-          .where((i) => i.propertyId.in(propertyIdsForItems))
-          .all()) as Array<{
-          propertyId: string | null;
-          overall: unknown;
-          categories: unknown;
-        }>)
-      : [];
-    const intelligenceByProperty = new Map(
-      intelligences
-        .filter((i) => i.propertyId)
-        .map((i) => [i.propertyId as string, i]),
-    );
-
-    const publishedReports = propertyIdsForItems.length
-      ? ((await this.prisma.db.orm.public.VerificationReport
-          .where((r) => r.propertyId.in(propertyIdsForItems))
-          .where((r) => r.status.eq('PUBLISHED'))
-          .all()) as Array<{
-          propertyId: string;
-          recordingUrl: string | null;
-          publishedAt: unknown;
-        }>)
-      : [];
-    const reportByProperty = new Map<string, (typeof publishedReports)[number]>();
+    const publishedReports = propertyIdsForItems.length ? ((await this.prisma.db.orm.public.VerificationReport.where((r) => r.propertyId.in(propertyIdsForItems)).where((r) => r.status.eq('PUBLISHED')).all()) as any[]) : [];
+    const reportByProperty = new Map<string, any>();
     for (const r of publishedReports) {
       const existing = reportByProperty.get(r.propertyId);
-      if (!existing) {
-        reportByProperty.set(r.propertyId, r);
-      } else {
-        const existingTime = String(existing.publishedAt ?? '');
-        const newTime = String(r.publishedAt ?? '');
-        if (newTime > existingTime) reportByProperty.set(r.propertyId, r);
-      }
+      if (!existing || String(r.publishedAt) > String(existing.publishedAt)) reportByProperty.set(r.propertyId, r);
     }
 
-    const observations = propertyIdsForItems.length
-      ? ((await this.prisma.db.orm.public.Observation
-          .where((o) => o.propertyId.in(propertyIdsForItems))
-          .all()) as Array<{ propertyId: string | null }>)
-      : [];
+    const observations = propertyIdsForItems.length ? ((await this.prisma.db.orm.public.Observation.where((o) => o.propertyId.in(propertyIdsForItems)).all()) as any[]) : [];
     const auditCountByProperty = new Map<string, number>();
     for (const o of observations) {
       if (!o.propertyId) continue;
-      auditCountByProperty.set(
-        o.propertyId,
-        (auditCountByProperty.get(o.propertyId) ?? 0) + 1,
-      );
+      auditCountByProperty.set(o.propertyId, (auditCountByProperty.get(o.propertyId) ?? 0) + 1);
     }
 
-    // 6. Assemble
     const resultItems: ListingBrowseItem[] = items.map((r: any) => {
       const price = priceByListing.get(r.id);
       const firstMedia = firstMediaByListing.get(r.id);
       const intel = intelligenceByProperty.get(r.propertyId);
       const report = reportByProperty.get(r.propertyId);
-
       const overall = intel?.overall as { score?: number } | null | undefined;
-      const categories = intel?.categories as
-        | {
-            power?: { score?: number; label?: string };
-            water?: { score?: number; label?: string };
-            floodRisk?: { score?: number; label?: string };
-            flooding?: { score?: number; label?: string };
-          }
-        | null
-        | undefined;
-
+      const categories = intel?.categories as any;
       const floodKey = categories?.floodRisk ?? categories?.flooding;
 
       return {
@@ -502,55 +432,23 @@ export class ListingRepository {
         bathrooms: r.bathrooms,
         sizeSqm: r.sizeSqm,
         publishedAt: r.publishedAt,
-        price: price
-          ? {
-              amount: price.amount,
-              currency: price.currency,
-              period: price.period,
-              years: price.years,
-            }
-          : null,
+        price: price ? { amount: price.amount, currency: price.currency, period: price.period, years: price.years } : null,
         hasInspectionFee: feeSet.has(r.id),
-        primaryPhotoUrl: firstMedia
-          ? (urlById.get(firstMedia.mediaId) ?? null)
-          : null,
+        primaryPhotoUrl: firstMedia ? (urlById.get(firstMedia.mediaId) ?? null) : null,
         isVerified: !!report,
         lastAuditedAt: report?.publishedAt ?? null,
         hasWalkthrough: !!report?.recordingUrl,
         auditScore: overall?.score ?? null,
-        auditBreakdown: categories
-          ? {
-              power:
-                categories.power?.score != null
-                  ? {
-                      score: categories.power.score,
-                      label: categories.power.label ?? '',
-                    }
-                  : null,
-              water:
-                categories.water?.score != null
-                  ? {
-                      score: categories.water.score,
-                      label: categories.water.label ?? '',
-                    }
-                  : null,
-              floodRisk:
-                floodKey?.score != null
-                  ? {
-                      score: floodKey.score,
-                      label: floodKey.label ?? '',
-                    }
-                  : null,
-            }
-          : null,
+        auditBreakdown: categories ? {
+          power: categories.power?.score != null ? { score: categories.power.score, label: categories.power.label ?? '' } : null,
+          water: categories.water?.score != null ? { score: categories.water.score, label: categories.water.label ?? '' } : null,
+          floodRisk: floodKey?.score != null ? { score: floodKey.score, label: floodKey.label ?? '' } : null,
+        } : null,
         residentAuditCount: auditCountByProperty.get(r.propertyId) ?? 0,
       };
     });
 
-    return {
-      items: resultItems,
-      nextCursor: hasNext ? items[items.length - 1].id : null,
-    };
+    return { items: resultItems, nextCursor: hasNext ? items[items.length - 1].id : null };
   }
 
   // ---------- Referral ----------

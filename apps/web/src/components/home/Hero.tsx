@@ -12,14 +12,14 @@ import {
   type HeroFilterState,
   type PropertyTypeFilter,
 } from './HeroFilters';
-import { parsePriceToKobo } from '@/lib/price';
+import { parsePriceToNaira } from '@/lib/price';
 
 const EMPTY_FILTERS: HeroFilterState = {
-    kind: 'RENT',
-    propertyTypes: [],
-    minPriceInput: '',
-    maxPriceInput: '',
-  };
+  kind: 'RENT',
+  propertyTypes: [],
+  minPriceInput: '',
+  maxPriceInput: '',
+};
 
 // Map frontend-rich types to backend enum values.
 const TYPE_TO_BACKEND: Record<PropertyTypeFilter, string> = {
@@ -44,7 +44,6 @@ export function Hero() {
   const [filters, setFilters] = useState<HeroFilterState>(EMPTY_FILTERS);
 
   const activeFilterCount =
-    (filters.kind ? 1 : 0) +
     (filters.bedrooms !== undefined ? 1 : 0) +
     filters.propertyTypes.length +
     (filters.minPriceInput || filters.maxPriceInput ? 1 : 0);
@@ -56,7 +55,7 @@ export function Hero() {
     const trimmed = query.trim();
     if (trimmed) params.set('q', trimmed);
 
-    if (filters.kind) params.set('kind', filters.kind);
+    params.set('kind', filters.kind);
     if (filters.bedrooms !== undefined)
       params.set('bedrooms', String(filters.bedrooms));
 
@@ -67,10 +66,10 @@ export function Hero() {
       params.set('propertyType', mapped.join(','));
     }
 
-    const minKobo = parsePriceToKobo(filters.minPriceInput);
-    const maxKobo = parsePriceToKobo(filters.maxPriceInput);
-    if (minKobo !== null) params.set('minPriceKobo', String(minKobo));
-    if (maxKobo !== null) params.set('maxPriceKobo', String(maxKobo));
+    const minNaira = parsePriceToNaira(filters.minPriceInput);
+    const maxNaira = parsePriceToNaira(filters.maxPriceInput);
+    if (minNaira !== null) params.set('minPriceNaira', String(minNaira));
+    if (maxNaira !== null) params.set('maxPriceNaira', String(maxNaira));
 
     const qs = params.toString();
     router.push(qs ? `/listings?${qs}` : '/listings');
@@ -87,9 +86,7 @@ export function Hero() {
           priority
           className="object-cover opacity-90"
         />
-        {/* Flat dark scrim for legibility */}
         <div className="absolute inset-0 bg-black/50" />
-        {/* Bottom fade into next section */}
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-[var(--color-background)]" />
       </div>
 
@@ -110,17 +107,15 @@ export function Hero() {
           </div>
 
           <div className="relative hidden lg:block">
-  <div className="relative h-[420px] w-[360px]">
-    {/* Back card */}
-    <div className="absolute inset-0 translate-x-8 translate-y-8">
-      <HeroListingCard variant="back" />
-    </div>
-    {/* Front card */}
-    <div className="absolute inset-0">
-      <HeroListingCard variant="front" />
-    </div>
-  </div>
-</div>
+            <div className="relative h-[420px] w-[360px]">
+              <div className="absolute inset-0 translate-x-8 translate-y-8">
+                <HeroListingCard variant="back" />
+              </div>
+              <div className="absolute inset-0">
+                <HeroListingCard variant="front" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="mt-10 flex justify-center lg:hidden">
@@ -128,7 +123,7 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Search + filters — anchored at bottom, panel grows upward */}
+      {/* Search + filters */}
       <div className="absolute inset-x-0 bottom-12 z-20 flex flex-col items-center px-4 sm:bottom-16">
         <div className="flex w-full max-w-2xl flex-col items-center">
           <AnimatePresence initial={false}>

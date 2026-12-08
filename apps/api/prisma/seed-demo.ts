@@ -80,6 +80,7 @@ type SeedListing = {
   bedrooms: number;
   bathrooms: number;
   sizeSqm: number;
+  features: string[];
   price: { amountNaira: number; period: 'MONTHLY' | 'YEARLY' | 'TOTAL'; years?: number };
   hasIntelligence: boolean;
   auditScore?: number;
@@ -91,13 +92,13 @@ type SeedListing = {
   isVerified: boolean;
   hasWalkthrough: boolean;
   residentAuditCount: number;
-  primaryPhoto: string;
+  photoSeed: string;
 };
 
 const SEED_LISTINGS: SeedListing[] = [
   {
     title: '3-bed flat in Lekki Phase 1',
-    description: 'Spacious 3-bedroom apartment with 24/7 power, treated water, and good drainage. Walking distance to Admiralty Way.',
+    description: 'Spacious 3-bedroom apartment with 24/7 power, treated water, and good drainage. Walking distance to Admiralty Way. Features a large balcony with a view of the estate. Secure parking for 2 cars.',
     kind: 'RENT',
     propertyType: 'APARTMENT',
     stateCode: 'NG-LA',
@@ -105,6 +106,7 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '12 Admiralty Way, Lekki Phase 1, Lagos',
     displayLocation: 'Lekki Phase 1, Lagos',
     bedrooms: 3, bathrooms: 3, sizeSqm: 180,
+    features: ['24/7 Power', 'Treated Water', 'Secure Parking', 'Balcony'],
     price: { amountNaira: 4_500_000, period: 'YEARLY' },
     hasIntelligence: true,
     auditScore: 7.9,
@@ -114,11 +116,11 @@ const SEED_LISTINGS: SeedListing[] = [
       floodRisk: { score: 8.8, label: 'Dual drainage' },
     },
     isVerified: true, hasWalkthrough: true, residentAuditCount: 14,
-    primaryPhoto: 'https://picsum.photos/seed/lekki1/800/600',
+    photoSeed: 'lekki1',
   },
   {
     title: '4-bed duplex in Ikeja GRA',
-    description: 'Detached duplex with large compound, backup generator, and borehole. Quiet street, close to Ikeja GRA.',
+    description: 'Detached duplex with large compound, backup generator, and borehole. Quiet street, close to Ikeja GRA. Recently renovated kitchen. Staff quarters included.',
     kind: 'RENT',
     propertyType: 'HOUSE',
     stateCode: 'NG-LA',
@@ -126,6 +128,7 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '5 Oduduwa Crescent, Ikeja GRA, Lagos',
     displayLocation: 'Ikeja GRA, Lagos',
     bedrooms: 4, bathrooms: 4, sizeSqm: 320,
+    features: ['Generator', 'Borehole', 'Staff Quarters', 'Renovated Kitchen'],
     price: { amountNaira: 8_500_000, period: 'YEARLY' },
     hasIntelligence: true,
     auditScore: 6.4,
@@ -135,11 +138,11 @@ const SEED_LISTINGS: SeedListing[] = [
       floodRisk: { score: 7.8, label: 'Good drainage' },
     },
     isVerified: false, hasWalkthrough: false, residentAuditCount: 3,
-    primaryPhoto: 'https://picsum.photos/seed/ikeja1/800/600',
+    photoSeed: 'ikeja1',
   },
   {
     title: '2-bed apartment in Yaba',
-    description: 'Comfortable 2-bed apartment near University of Lagos. Good road access, metered electricity.',
+    description: 'Comfortable 2-bed apartment near University of Lagos. Good road access, metered electricity. Ideal for young professionals or students. Tiled floors throughout.',
     kind: 'RENT',
     propertyType: 'APARTMENT',
     stateCode: 'NG-LA',
@@ -147,6 +150,7 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '18 Herbert Macaulay Way, Yaba, Lagos',
     displayLocation: 'Yaba, Lagos',
     bedrooms: 2, bathrooms: 1, sizeSqm: 95,
+    features: ['Metered Electricity', 'Tiled Floors', 'Near Campus'],
     price: { amountNaira: 1_500_000, period: 'YEARLY' },
     hasIntelligence: true,
     auditScore: 6.1,
@@ -156,11 +160,11 @@ const SEED_LISTINGS: SeedListing[] = [
       floodRisk: { score: 6.8, label: 'Street drains ok' },
     },
     isVerified: false, hasWalkthrough: false, residentAuditCount: 6,
-    primaryPhoto: 'https://picsum.photos/seed/yaba1/800/600',
+    photoSeed: 'yaba1',
   },
   {
     title: 'Studio apartment in Surulere',
-    description: 'Compact studio ideal for young professionals. Clean compound, secure gate, prepaid meter.',
+    description: 'Compact studio ideal for young professionals. Clean compound, secure gate, prepaid meter. Recently repainted. Quiet neighborhood with easy access to public transport.',
     kind: 'RENT',
     propertyType: 'APARTMENT',
     stateCode: 'NG-LA',
@@ -168,14 +172,15 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '22 Bode Thomas Street, Surulere, Lagos',
     displayLocation: 'Surulere, Lagos',
     bedrooms: 1, bathrooms: 1, sizeSqm: 45,
+    features: ['Prepaid Meter', 'Secure Gate', 'Fresh Paint'],
     price: { amountNaira: 800_000, period: 'YEARLY' },
     hasIntelligence: false,
     isVerified: false, hasWalkthrough: false, residentAuditCount: 1,
-    primaryPhoto: 'https://picsum.photos/seed/surulere1/800/600',
+    photoSeed: 'surulere1',
   },
   {
     title: '5-bed detached house in Maitama',
-    description: 'Luxury detached house in the heart of Maitama. Fully fitted kitchen, solar backup, and staff quarters.',
+    description: 'Luxury detached house in the heart of Maitama. Fully fitted kitchen, solar backup, and staff quarters. Expansive garden and patio area. Perfect for diplomatic residences.',
     kind: 'SALE',
     propertyType: 'HOUSE',
     stateCode: 'NG-FC',
@@ -183,6 +188,7 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '9 Aguiyi Ironsi Street, Maitama, Abuja',
     displayLocation: 'Maitama, Abuja',
     bedrooms: 5, bathrooms: 6, sizeSqm: 550,
+    features: ['Solar Backup', 'Fitted Kitchen', 'Garden', 'Patio'],
     price: { amountNaira: 250_000_000, period: 'TOTAL' },
     hasIntelligence: true,
     auditScore: 8.9,
@@ -192,11 +198,11 @@ const SEED_LISTINGS: SeedListing[] = [
       floodRisk: { score: 8.5, label: 'Elevated, good drainage' },
     },
     isVerified: true, hasWalkthrough: true, residentAuditCount: 22,
-    primaryPhoto: 'https://picsum.photos/seed/maitama1/800/600',
+    photoSeed: 'maitama1',
   },
   {
     title: '2-bed apartment in Wuse 2',
-    description: 'Modern 2-bed apartment close to restaurants and offices. Secure estate with 24/7 power.',
+    description: 'Modern 2-bed apartment close to restaurants and offices. Secure estate with 24/7 power. Access to shared gym and pool. Great for corporate lets.',
     kind: 'RENT',
     propertyType: 'APARTMENT',
     stateCode: 'NG-FC',
@@ -204,6 +210,7 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '14 Adetokunbo Ademola Crescent, Wuse 2, Abuja',
     displayLocation: 'Wuse 2, Abuja',
     bedrooms: 2, bathrooms: 2, sizeSqm: 110,
+    features: ['Gym', 'Pool', '24/7 Power', 'Estate Security'],
     price: { amountNaira: 2_000_000, period: 'YEARLY' },
     hasIntelligence: true,
     auditScore: 7.2,
@@ -213,11 +220,11 @@ const SEED_LISTINGS: SeedListing[] = [
       floodRisk: { score: 7.8, label: 'City drainage' },
     },
     isVerified: false, hasWalkthrough: false, residentAuditCount: 4,
-    primaryPhoto: 'https://picsum.photos/seed/wuse1/800/600',
+    photoSeed: 'wuse1',
   },
   {
     title: '3-bed bungalow in Ajah',
-    description: 'Detached bungalow with garden, on a quiet street. Close to schools and shopping.',
+    description: 'Detached bungalow with garden, on a quiet street. Close to schools and shopping. Large kitchen with pantry. Fenced compound with gate.',
     kind: 'SALE',
     propertyType: 'HOUSE',
     stateCode: 'NG-LA',
@@ -225,10 +232,11 @@ const SEED_LISTINGS: SeedListing[] = [
     address: '7 Abraham Adesanya Estate, Ajah, Lagos',
     displayLocation: 'Ajah, Lagos',
     bedrooms: 3, bathrooms: 2, sizeSqm: 200,
+    features: ['Garden', 'Fenced Compound', 'Pantry', 'Close to Schools'],
     price: { amountNaira: 60_000_000, period: 'TOTAL' },
     hasIntelligence: false,
     isVerified: false, hasWalkthrough: false, residentAuditCount: 0,
-    primaryPhoto: 'https://picsum.photos/seed/ajah1/800/600',
+    photoSeed: 'ajah1',
   },
 ];
 
@@ -270,7 +278,6 @@ try {
       })) as { id: string };
     }
 
-    // Intelligence
     if (seed.hasIntelligence && seed.auditScore != null && seed.auditCategories) {
       const existingIntel = await db.orm.public.Intelligence
         .where({ propertyId: property.id })
@@ -296,7 +303,6 @@ try {
       }
     }
 
-    // Verification report
     if (seed.isVerified) {
       const existingReport = (await db.orm.public.VerificationReport
         .where({ propertyId: property.id, status: 'PUBLISHED' })
@@ -320,7 +326,6 @@ try {
       }
     }
 
-    // Observations
     const existingObs = (await db.orm.public.Observation
       .where({ propertyId: property.id })
       .all()) as any[];
@@ -337,7 +342,6 @@ try {
       }
     }
 
-    // Listing
     const existingListing = (await db.orm.public.Listing
       .where({ propertyId: property.id })
       .first()) as { id: string } | null;
@@ -357,13 +361,13 @@ try {
         bedrooms: seed.bedrooms,
         bathrooms: seed.bathrooms,
         sizeSqm: seed.sizeSqm,
+        features: seed.features,
         publishedAt: Temporal.Now.instant(),
         expiresAt: Temporal.Now.instant().add({ hours: 24 * 60 }),
       })) as { id: string };
       listingId = listing.id;
     }
 
-    // Price
     const existingPrice = await db.orm.public.ListingPrice
       .where({ listingId })
       .first();
@@ -384,27 +388,29 @@ try {
       });
     }
 
-    // Media
+    // CREATE 6 IMAGES PER LISTING
     const existingMediaRows = (await db.orm.public.ListingMedia
       .where({ listingId })
       .all()) as any[];
 
     if (existingMediaRows.length === 0) {
-      const media = (await db.orm.public.Media.create({
-        storageKey: `demo/${property.id}.jpg`,
-        url: seed.primaryPhoto,
-        mime: 'image/jpeg',
-        size: 200_000,
-        purpose: 'LISTING_PHOTO',
-        status: 'READY',
-        createdByUserId: verifierId,
-      })) as { id: string };
+      for (let i = 1; i <= 6; i++) {
+        const media = (await db.orm.public.Media.create({
+          storageKey: `demo/${seed.photoSeed}-${i}.jpg`,
+          url: `https://picsum.photos/seed/${seed.photoSeed}-${i}/1200/800`,
+          mime: 'image/jpeg',
+          size: 250_000,
+          purpose: 'LISTING_PHOTO',
+          status: 'READY',
+          createdByUserId: verifierId,
+        })) as { id: string };
 
-      await db.orm.public.ListingMedia.create({
-        listingId,
-        mediaId: media.id,
-        sortOrder: 0,
-      });
+        await db.orm.public.ListingMedia.create({
+          listingId,
+          mediaId: media.id,
+          sortOrder: i,
+        });
+      }
     }
 
     console.log(`Seeded: ${seed.title}`);
