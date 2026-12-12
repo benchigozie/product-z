@@ -9,8 +9,8 @@ export type UserPropertyRelationshipResult = {
     startedAt: string;
     startedAtPrecision: string;
   
-    endedAt: string | null;
-    endedAtPrecision: string | null;
+    endsAt: string | null;
+    endsAtPrecision: string | null;
   
     createdAt: Date;
     updatedAt: Date;

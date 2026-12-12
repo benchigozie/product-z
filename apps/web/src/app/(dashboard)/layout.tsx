@@ -1,16 +1,21 @@
-import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
+import { WorkspaceProvider, type Workspace } from '@/context/WorkspaceContext';
 
-import { WorkspaceProvider } from '@/context/WorkspaceContext';
-
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
-  children: ReactNode;
+  children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get('pz_workspace')?.value;
+  const initialWorkspace: Workspace =
+    raw === 'agent' || raw === 'landlord' || raw === 'personal'
+      ? raw
+      : 'personal';
+
   return (
-    <WorkspaceProvider>
+    <WorkspaceProvider initialWorkspace={initialWorkspace}>
       {children}
     </WorkspaceProvider>
   );
 }
-

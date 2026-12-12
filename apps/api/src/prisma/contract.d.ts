@@ -38,7 +38,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ea14a38f3b66c4d9f42a7cb0b1f07112a826ea79a38fbd64b5e185f53302c048'>;
+  StorageHashBase<'03e86944382c5c4b4f646774ed1b4f2004f9c1c1c4c533861c4f51107593d5a1'>;
 export type ExecutionHash =
   ExecutionHashBase<'39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d'>;
 export type ProfileHash =
@@ -600,8 +600,8 @@ export type FieldOutputTypes = {
         'TENANT' | 'RESIDENT' | 'AGENT' | 'LANDLORD' | 'VISITOR' | 'NEIGHBOR' | 'RANDO';
       readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly startedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED';
-      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
-      readonly endedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
+      readonly endsAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly endsAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
@@ -991,8 +991,8 @@ export type FieldInputTypes = {
         'TENANT' | 'RESIDENT' | 'AGENT' | 'LANDLORD' | 'VISITOR' | 'NEIGHBOR' | 'RANDO';
       readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly startedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED';
-      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
-      readonly endedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
+      readonly endsAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly endsAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
@@ -1376,8 +1376,8 @@ export type StorageColumnTypes = {
     };
     readonly userPropertyRelationship: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
-      readonly endedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
+      readonly endsAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly endsAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly propertyId: CodecTypes['pg/text@1']['output'];
       readonly relationshipType:
@@ -1767,8 +1767,8 @@ export type StorageColumnInputTypes = {
     };
     readonly userPropertyRelationship: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
-      readonly endedAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
+      readonly endsAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly endsAtPrecision: 'DAY' | 'MONTH' | 'YEAR' | 'INFERRED' | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly propertyId: CodecTypes['pg/text@1']['input'];
       readonly relationshipType:
@@ -4540,12 +4540,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly endedAt: {
+                readonly endsAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: true;
                 };
-                readonly endedAtPrecision: {
+                readonly endsAtPrecision: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -8115,14 +8115,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly endedAt: {
+              readonly endsAt: {
                 readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
-              readonly endedAtPrecision: {
+              readonly endsAtPrecision: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -8183,8 +8183,8 @@ type ContractBase = Omit<
                 readonly relationshipType: { readonly column: 'relationshipType' };
                 readonly startedAt: { readonly column: 'startedAt' };
                 readonly startedAtPrecision: { readonly column: 'startedAtPrecision' };
-                readonly endedAt: { readonly column: 'endedAt' };
-                readonly endedAtPrecision: { readonly column: 'endedAtPrecision' };
+                readonly endsAt: { readonly column: 'endsAt' };
+                readonly endsAtPrecision: { readonly column: 'endsAtPrecision' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

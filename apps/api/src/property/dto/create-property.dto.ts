@@ -1,4 +1,3 @@
-
 import type { FieldInputTypes } from '../../prisma/contract.d';
 
 import {
@@ -9,10 +8,30 @@ import {
   IsString,
 } from 'class-validator';
 
+import { Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsInt,
+  ValidateNested,
+  Min,
+} from 'class-validator';
+
 import { PROPERTY_TYPES } from '../property-types.js';
 
-type PropertyType =
-  FieldInputTypes['public']['Property']['propertyType'];
+type PropertyType = FieldInputTypes['public']['Property']['propertyType'];
+
+export class UnitSpecDto {
+  @IsInt()
+  @Min(1)
+  count!: number;
+
+  @IsEnum(['APARTMENT', 'UNIT', 'SHOP', 'OFFICE'])
+  type!: 'APARTMENT' | 'UNIT' | 'SHOP' | 'OFFICE';
+
+  @IsOptional()
+  @IsString()
+  prefix?: string;
+}
 
 export class CreatePropertyDto {
   @IsIn(PROPERTY_TYPES)
@@ -62,4 +81,9 @@ export class CreatePropertyDto {
   @IsOptional()
   @IsNumber()
   longitude?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UnitSpecDto)
+  units?: UnitSpecDto;
 }

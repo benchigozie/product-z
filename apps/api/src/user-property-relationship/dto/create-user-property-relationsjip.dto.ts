@@ -21,11 +21,11 @@ export class CreateUserPropertyRelationshipDto {
   @IsOptional()
   @IsDateString()
   @IsValidRelationshipDates({
-    message: 'endedAt must be greater than or equal to startedAt',
+    message: 'endsAt must be greater than or equal to startedAt',
   })
-  endedAt?: string;
+  endsAt?: string;
 
   @IsOptional()
   @IsEnum(RelationshipDatePrecision)
-  endedAtPrecision?: RelationshipDatePrecision;
+  endsAtPrecision?: RelationshipDatePrecision;
 }

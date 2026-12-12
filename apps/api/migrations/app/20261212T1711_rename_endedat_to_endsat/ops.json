@@ -1,0 +1,254 @@
+[
+  {
+    "id": "dropCheckConstraint.userPropertyRelationship.userPropertyRelationship_endedAtPrecision_check_50e083ac",
+    "label": "Drop check constraint \"userPropertyRelationship_endedAtPrecision_check_50e083ac\" on \"userPropertyRelationship\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "userPropertyRelationship_endedAtPrecision_check_50e083ac",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userPropertyRelationship_endedAtPrecision_check_50e083ac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPropertyRelationship_endedAtPrecision_check_50e083ac",
+          "public",
+          "\"public\".\"userPropertyRelationship\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"userPropertyRelationship_endedAtPrecision_check_50e083ac\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" DROP CONSTRAINT \"userPropertyRelationship_endedAtPrecision_check_50e083ac\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userPropertyRelationship_endedAtPrecision_check_50e083ac\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPropertyRelationship_endedAtPrecision_check_50e083ac",
+          "public",
+          "\"public\".\"userPropertyRelationship\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.userPropertyRelationship.endedAt",
+    "label": "Drop column \"endedAt\" from \"userPropertyRelationship\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "endedAt",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"endedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"endedAt\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" DROP COLUMN \"endedAt\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"endedAt\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.userPropertyRelationship.endedAtPrecision",
+    "label": "Drop column \"endedAtPrecision\" from \"userPropertyRelationship\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "endedAtPrecision",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"endedAtPrecision\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endedAtPrecision"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"endedAtPrecision\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" DROP COLUMN \"endedAtPrecision\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"endedAtPrecision\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endedAtPrecision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userPropertyRelationship.endsAt",
+    "label": "Add column \"endsAt\" to \"userPropertyRelationship\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "endsAt",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"endsAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endsAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"endsAt\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" ADD COLUMN \"endsAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"endsAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endsAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userPropertyRelationship.endsAtPrecision",
+    "label": "Add column \"endsAtPrecision\" to \"userPropertyRelationship\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "endsAtPrecision",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"endsAtPrecision\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endsAtPrecision"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"endsAtPrecision\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" ADD COLUMN \"endsAtPrecision\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"endsAtPrecision\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPropertyRelationship",
+          "endsAtPrecision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.userPropertyRelationship.userPropertyRelationship_endsAtPrecision_check_fbd4f7ed",
+    "label": "Add check constraint \"userPropertyRelationship_endsAtPrecision_check_fbd4f7ed\" on \"userPropertyRelationship\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "userPropertyRelationship_endsAtPrecision_check_fbd4f7ed",
+        "table": "userPropertyRelationship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userPropertyRelationship_endsAtPrecision_check_fbd4f7ed\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPropertyRelationship_endsAtPrecision_check_fbd4f7ed",
+          "public",
+          "\"public\".\"userPropertyRelationship\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"userPropertyRelationship_endsAtPrecision_check_fbd4f7ed\"",
+        "sql": "ALTER TABLE \"public\".\"userPropertyRelationship\" ADD CONSTRAINT \"userPropertyRelationship_endsAtPrecision_check_fbd4f7ed\" CHECK (\"endsAtPrecision\" IN ('DAY', 'MONTH', 'YEAR', 'INFERRED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userPropertyRelationship_endsAtPrecision_check_fbd4f7ed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPropertyRelationship_endsAtPrecision_check_fbd4f7ed",
+          "public",
+          "\"public\".\"userPropertyRelationship\""
+        ]
+      }
+    ]
+  }
+]

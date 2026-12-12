@@ -17,10 +17,10 @@ import {
           validate(value: unknown, args: ValidationArguments) {
             const dto = args.object as {
               startedAt?: string;
-              endedAt?: string;
+              endsAt?: string;
             };
   
-            if (!dto.endedAt) {
+            if (!dto.endsAt) {
               return true;
             }
   
@@ -29,17 +29,17 @@ import {
             }
   
             const startedAt = Date.parse(dto.startedAt);
-            const endedAt = Date.parse(dto.endedAt);
+            const endsAt = Date.parse(dto.endsAt);
   
-            if (Number.isNaN(startedAt) || Number.isNaN(endedAt)) {
+            if (Number.isNaN(startedAt) || Number.isNaN(endsAt)) {
               return true;
             }
   
-            return endedAt >= startedAt;
+            return endsAt >= startedAt;
           },
   
           defaultMessage() {
-            return 'endedAt must be greater than or equal to startedAt';
+            return 'endsAt must be greater than or equal to startedAt';
           },
         },
       });

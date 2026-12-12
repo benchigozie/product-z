@@ -26,10 +26,10 @@ export class UserPropertyRelationshipRepository {
           relationshipType: data.relationshipType,
           startedAt: Temporal.Instant.from(data.startedAt),
           startedAtPrecision: data.startedAtPrecision,
-          endedAt: data.endedAt
-            ? Temporal.Instant.from(data.endedAt)
+          endsAt: data.endsAt
+            ? Temporal.Instant.from(data.endsAt)
             : undefined,
-          endedAtPrecision: data.endedAtPrecision,
+          endsAtPrecision: data.endsAtPrecision,
         },
       ])
       .returning(
@@ -39,8 +39,8 @@ export class UserPropertyRelationshipRepository {
         'relationshipType',
         'startedAt',
         'startedAtPrecision',
-        'endedAt',
-        'endedAtPrecision',
+        'endsAt',
+        'endsAtPrecision',
         'createdAt',
         'updatedAt',
       )

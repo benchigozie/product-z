@@ -6,6 +6,10 @@ import type { PropertyListResult, PropertyResult } from './types/property-result
 
 import { Temporal } from '@js-temporal/polyfill';
 
+export type PropertyTypeLiteral =
+  | 'ESTATE' | 'COMPOUND' | 'BUILDING' | 'HOUSE' | 'APARTMENT'
+  | 'HOSTEL' | 'UNIT' | 'SHOP' | 'OFFICE' | 'WAREHOUSE' | 'LAND';
+
 export type TxClient = Parameters<
   Parameters<PrismaService['db']['transaction']>[0]
 >[0] & {
@@ -97,24 +101,8 @@ export class PropertyRepository {
       .all();
   }
 
-  // ---------- Merge / unmerge (transaction-scoped) ----------
+  // ---------- Merge / unmerge (unchanged) ----------
 
-  /**
-   * Merge `sourceId` into `targetId` inside an open transaction.
-   *
-   * Every FK that points at Property gets reassigned from source to target.
-   * Where a reassignment would violate a unique constraint or create a
-   * self-reference, the source-side row is deleted rather than updated —
-   * EXCEPT for PropertyMedia, where the source-side row is hidden (not
-   * deleted) so that reverseMerge can restore it later.
-   *
-   * The caller is responsible for opening the transaction and for the
-   * non-transactional guards (existence, mergedIntoId, self-merge). This
-   * method assumes those have passed.
-   *
-   * NOTE: Prisma 8's `.update()` on a filtered collection mutates only ONE
-   * matching row. Anywhere we mean "all matching rows", we use `.updateAll()`.
-   */
   async mergePropertiesTx(
     tx: TxClient,
     params: {
@@ -126,8 +114,6 @@ export class PropertyRepository {
   ): Promise<{ mergeId: string }> {
     const { sourceId, targetId, actorUserId, reason } = params;
 
-    // 1. Record the merge first, so we have mergeId for hiddenByMergeId
-    //    references in the media step below.
     const merge = (await tx.orm.public.PropertyMerge.create({
       fromPropertyId: sourceId,
       toPropertyId: targetId,
@@ -136,19 +122,14 @@ export class PropertyRepository {
     })) as { id: string };
     const mergeId = merge.id;
 
-    // 2. Listings — no unique conflicts on the propertyId side.
     await tx.orm.public.Listing
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 3. Observations — same.
     await tx.orm.public.Observation
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 4. PropertyMedia — collision on @@unique([propertyId, mediaId]).
-    //    If the target already has this media, hide the source-side row
-    //    (preserve for reversal); otherwise reassign.
     const sourceMedia = (await tx.orm.public.PropertyMedia
       .where({ propertyId: sourceId })
       .all()) as Array<{ id: string; mediaId: string }>;
@@ -161,7 +142,6 @@ export class PropertyRepository {
 
     for (const media of sourceMedia) {
       if (targetMediaIds.has(media.mediaId)) {
-        // Collision — hide instead of reassign.
         await tx.orm.public.PropertyMedia
           .where({ id: media.id })
           .update({
@@ -169,20 +149,16 @@ export class PropertyRepository {
             hiddenByMergeId: mergeId,
           });
       } else {
-        // Single row by id — .update() is correct here.
         await tx.orm.public.PropertyMedia
           .where({ id: media.id })
           .update({ propertyId: targetId });
       }
     }
 
-    // 5. UserPropertyRelationship — no unique constraint, safe to reassign.
     await tx.orm.public.UserPropertyRelationship
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 6. PropertyRelationship — childPropertyId is UNIQUE.
-    // 6a. source is parent.
     const asParent = (await tx.orm.public.PropertyRelationship
       .where({ parentPropertyId: sourceId })
       .all()) as Array<{ id: string; childPropertyId: string }>;
@@ -207,7 +183,6 @@ export class PropertyRepository {
       }
     }
 
-    // 6b. source is child.
     const asChild = (await tx.orm.public.PropertyRelationship
       .where({ childPropertyId: sourceId })
       .first()) as { id: string; parentPropertyId: string } | null;
@@ -232,22 +207,18 @@ export class PropertyRepository {
       }
     }
 
-    // 7. VerificationReport.
     await tx.orm.public.VerificationReport
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 8. Inspection.
     await tx.orm.public.Inspection
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 9. ListingReferral.
     await tx.orm.public.ListingReferral
       .where({ propertyId: sourceId })
       .updateAll({ propertyId: targetId });
 
-    // 10. Intelligence — propertyId is @unique, at most one row on source.
     const sourceIntelligence = await tx.orm.public.Intelligence
       .where({ propertyId: sourceId })
       .first();
@@ -266,12 +237,10 @@ export class PropertyRepository {
       }
     }
 
-    // 11. Mark source as merged.
     await tx.orm.public.Property
       .where({ id: sourceId })
       .update({ mergedIntoId: targetId });
 
-    // 12. Expire other open suggestions touching either property.
     for (const propertyId of [sourceId, targetId]) {
       await tx.orm.public.MatchSuggestion
         .where({ status: 'PENDING' })
@@ -287,13 +256,6 @@ export class PropertyRepository {
     return { mergeId };
   }
 
-  /**
-   * Reverse a merge. Reverses each step of mergePropertiesTx in reverse order.
-   *
-   * v1 limitation: reversal is clean only if it happens before new content
-   * accrues on the target property. Reassignment of listings/observations
-   * back to source is gated on createdAt < merge.createdAt.
-   */
   async reverseMergeTx(
     tx: TxClient,
     params: { mergeId: string; actorUserId: string },
@@ -314,30 +276,24 @@ export class PropertyRepository {
     const sourceId = merge.fromPropertyId;
     const targetId = merge.toPropertyId;
 
-    // 1. Clear the merged marker on the source.
     await tx.orm.public.Property
       .where({ id: sourceId })
       .update({ mergedIntoId: null });
 
-    // 2. Un-hide media that was hidden by this merge. Multiple rows.
     await tx.orm.public.PropertyMedia
       .where({ hiddenByMergeId: mergeId })
       .updateAll({ hiddenAt: null, hiddenByMergeId: null });
 
-    // 3. Reassign listings back to source where they were created before
-    //    the merge. Multiple rows.
     await tx.orm.public.Listing
       .where({ propertyId: targetId })
       .where((l) => l.createdAt.lt(merge.createdAt))
       .updateAll({ propertyId: sourceId });
 
-    // 4. Same for observations. Multiple rows.
     await tx.orm.public.Observation
       .where({ propertyId: targetId })
       .where((o) => o.createdAt.lt(merge.createdAt))
       .updateAll({ propertyId: sourceId });
 
-    // 5. Mark the merge reversed.
     await tx.orm.public.PropertyMerge
       .where({ id: mergeId })
       .update({
@@ -346,15 +302,17 @@ export class PropertyRepository {
       });
   }
 
+  // ---------- Dedup ----------
+
   async findExactMatch(params: {
     stateId: string;
     address: string;
     unitIdentifier?: string | null;
-    propertyType: string;
+    propertyType: PropertyTypeLiteral;
   }): Promise<{ id: string } | null> {
     const normalizedAddress = params.address.trim().toLowerCase();
     const normalizedUnit = params.unitIdentifier?.trim().toLowerCase() || null;
-  
+
     const candidates = (await this.prisma.db.orm.public.Property
       .where({ stateId: params.stateId })
       .where((p: any) => p.mergedIntoId.isNull())
@@ -364,7 +322,7 @@ export class PropertyRepository {
         unitIdentifier: string | null;
         propertyType: string;
       }>;
-  
+
     const match = candidates.find((p) => {
       const pAddr = (p.address ?? '').trim().toLowerCase();
       const pUnit = (p.unitIdentifier ?? '').trim().toLowerCase() || null;
@@ -374,7 +332,158 @@ export class PropertyRepository {
         p.propertyType === params.propertyType
       );
     });
-  
+
     return match ? { id: match.id } : null;
+  }
+
+  // ---------- Landlord property creation ----------
+
+  async createWithLandlord(params: {
+    userId: string;
+    propertyType: PropertyTypeLiteral;
+    countryId: string;
+    stateId: string;
+    placeId?: string;
+    name?: string;
+    address?: string;
+    street?: string;
+    houseNumber?: string;
+    unitIdentifier?: string;
+    landmark?: string;
+    latitude?: number;
+    longitude?: number;
+  }): Promise<{ propertyId: string; relationshipId: string }> {
+    const plan = this.prisma.db.sql.public.property
+      .insert([
+        {
+          name: params.name ?? null,
+          propertyType: params.propertyType,
+          countryId: params.countryId,
+          stateId: params.stateId,
+          placeId: params.placeId ?? null,
+          address: params.address ?? null,
+          street: params.street ?? null,
+          houseNumber: params.houseNumber ?? null,
+          unitIdentifier: params.unitIdentifier ?? null,
+          landmark: params.landmark ?? null,
+          latitude: params.latitude ?? null,
+          longitude: params.longitude ?? null,
+          isProvisional: false,
+          createdByUserId: params.userId,
+        },
+      ])
+      .returning('id')
+      .build();
+
+    const inserted = (await this.prisma.db.runtime().query(plan)) as Array<{ id: string }>;
+    const propertyId = inserted[0]?.id;
+    if (!propertyId) throw new Error('Failed to create property');
+
+    const relationship = (await this.prisma.db.orm.public.UserPropertyRelationship.create({
+      userId: params.userId,
+      propertyId,
+      relationshipType: 'LANDLORD',
+      startedAt: Temporal.Now.instant(),
+      startedAtPrecision: 'DAY',
+    })) as { id: string };
+
+    await this.prisma.db.orm.public.RelationshipVerification.create({
+      relationshipId: relationship.id,
+      status: 'PENDING',
+      method: 'ADMIN_REVIEW',
+    });
+
+    return { propertyId, relationshipId: relationship.id };
+  }
+
+  async createChildUnit(params: {
+    parentPropertyId: string;
+    userId: string;
+    name: string;
+    propertyType: PropertyTypeLiteral;
+    countryId: string;
+    stateId: string;
+    placeId?: string;
+    address?: string;
+    unitIdentifier: string;
+  }): Promise<void> {
+    const plan = this.prisma.db.sql.public.property
+      .insert([
+        {
+          name: params.name,
+          propertyType: params.propertyType,
+          countryId: params.countryId,
+          stateId: params.stateId,
+          placeId: params.placeId ?? null,
+          address: params.address ?? null,
+          unitIdentifier: params.unitIdentifier,
+          isProvisional: false,
+          createdByUserId: params.userId,
+        },
+      ])
+      .returning('id')
+      .build();
+
+    const inserted = (await this.prisma.db.runtime().query(plan)) as Array<{ id: string }>;
+    const childId = inserted[0]?.id;
+    if (!childId) throw new Error('Failed to create child unit');
+
+    await this.prisma.db.orm.public.PropertyRelationship.create({
+      parentPropertyId: params.parentPropertyId,
+      childPropertyId: childId,
+      relationshipType: 'CONTAINS',
+    });
+  }
+
+  async findLandlordPropertyIds(userId: string): Promise<string[]> {
+    const rows = (await this.prisma.db.orm.public.UserPropertyRelationship
+      .where({ userId, relationshipType: 'LANDLORD' })
+      .all()) as Array<{ propertyId: string }>;
+    return rows.map((r) => r.propertyId);
+  }
+
+  async findUnitChildIds(parentPropertyId: string): Promise<string[]> {
+    const rows = (await this.prisma.db.orm.public.PropertyRelationship
+      .where({ parentPropertyId })
+      .all()) as Array<{ childPropertyId: string }>;
+    return rows.map((r) => r.childPropertyId);
+  }
+
+  async findActiveTenantsByUnitIds(unitIds: string[]): Promise<Set<string>> {
+    if (unitIds.length === 0) return new Set();
+    const rows = (await this.prisma.db.orm.public.UserPropertyRelationship
+      .where((r: any) => r.propertyId.in(unitIds))
+      .where({ relationshipType: 'TENANT' })
+      .all()) as Array<{ propertyId: string; endsAt: unknown }>;
+
+    const now = Temporal.Now.instant();
+    const active = new Set<string>();
+    for (const row of rows) {
+      const endsAt = row.endsAt;
+      if (!endsAt) {
+        active.add(row.propertyId);
+      } else if (typeof endsAt === 'string') {
+        if (Temporal.Instant.compare(Temporal.Instant.from(endsAt), now) > 0) {
+          active.add(row.propertyId);
+        }
+      }
+    }
+    return active;
+  }
+
+  async findVerificationStatusForRelationship(relationshipId: string): Promise<string> {
+    const row = (await this.prisma.db.orm.public.RelationshipVerification
+      .where({ relationshipId })
+      .first()) as { status: string } | null;
+    return row?.status ?? 'ABSENT';
+  }
+
+  async findRelationshipByUserAndProperty(
+    userId: string,
+    propertyId: string,
+  ): Promise<{ id: string } | null> {
+    return this.prisma.db.orm.public.UserPropertyRelationship
+      .where({ userId, propertyId, relationshipType: 'LANDLORD' })
+      .first() as Promise<{ id: string } | null>;
   }
 }

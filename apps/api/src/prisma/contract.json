@@ -5529,14 +5529,14 @@
                   "kind": "scalar"
                 }
               },
-              "endedAt": {
+              "endsAt": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
-              "endedAtPrecision": {
+              "endsAtPrecision": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -5663,11 +5663,11 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "endedAt": {
-                  "column": "endedAt"
+                "endsAt": {
+                  "column": "endsAt"
                 },
-                "endedAtPrecision": {
-                  "column": "endedAtPrecision"
+                "endsAtPrecision": {
+                  "column": "endsAtPrecision"
                 },
                 "id": {
                   "column": "id"
@@ -9722,9 +9722,9 @@
             "userPropertyRelationship": {
               "checks": [
                 {
-                  "expression": "\"endedAtPrecision\" IN ('DAY', 'MONTH', 'YEAR', 'INFERRED')",
-                  "name": "userPropertyRelationship_endedAtPrecision_check_50e083ac",
-                  "prefix": "userPropertyRelationship_endedAtPrecision_check"
+                  "expression": "\"endsAtPrecision\" IN ('DAY', 'MONTH', 'YEAR', 'INFERRED')",
+                  "name": "userPropertyRelationship_endsAtPrecision_check_fbd4f7ed",
+                  "prefix": "userPropertyRelationship_endsAtPrecision_check"
                 },
                 {
                   "expression": "\"relationshipType\" IN ('TENANT', 'RESIDENT', 'AGENT', 'LANDLORD', 'VISITOR', 'NEIGHBOR', 'RANDO')",
@@ -9747,12 +9747,12 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
-                "endedAt": {
+                "endsAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
                   "nullable": true
                 },
-                "endedAtPrecision": {
+                "endsAtPrecision": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true,
@@ -10496,7 +10496,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ea14a38f3b66c4d9f42a7cb0b1f07112a826ea79a38fbd64b5e185f53302c048"
+    "storageHash": "03e86944382c5c4b4f646774ed1b4f2004f9c1c1c4c533861c4f51107593d5a1"
   },
   "execution": {
     "executionHash": "39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d",

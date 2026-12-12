@@ -40,8 +40,8 @@ export class UserPropertyRelationshipService {
 
 
     const newStartedAt = Temporal.Instant.from(data.startedAt);
-    const newEndedAt = data.endedAt
-      ? Temporal.Instant.from(data.endedAt)
+    const newEndedAt = data.endsAt
+      ? Temporal.Instant.from(data.endsAt)
       : null;
 
     const hasOverlap = existingRelationships.some((relationship) => {
@@ -51,8 +51,8 @@ export class UserPropertyRelationshipService {
 
      
 
-      const existingEndedAt = relationship.endedAt
-        ? Temporal.Instant.from(relationship.endedAt)
+      const existingEndedAt = relationship.endsAt
+        ? Temporal.Instant.from(relationship.endsAt)
         : null;
 
         const newStartsBeforeExistingEnds =

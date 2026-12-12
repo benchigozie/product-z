@@ -13,6 +13,7 @@ import {
 
 import { apiFetch } from '@/lib/api';
 import { useModal } from '@/components/ui/ModalProvider';
+import CustomPageLoader from '../general/CustomPageLoader';
 
 type MyListing = {
   id: string;
@@ -104,9 +105,7 @@ export default function MyListingsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
+     <CustomPageLoader />
     );
   }
 
