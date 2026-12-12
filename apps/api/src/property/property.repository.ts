@@ -345,4 +345,36 @@ export class PropertyRepository {
         reversedById: actorUserId,
       });
   }
+
+  async findExactMatch(params: {
+    stateId: string;
+    address: string;
+    unitIdentifier?: string | null;
+    propertyType: string;
+  }): Promise<{ id: string } | null> {
+    const normalizedAddress = params.address.trim().toLowerCase();
+    const normalizedUnit = params.unitIdentifier?.trim().toLowerCase() || null;
+  
+    const candidates = (await this.prisma.db.orm.public.Property
+      .where({ stateId: params.stateId })
+      .where((p: any) => p.mergedIntoId.isNull())
+      .all()) as Array<{
+        id: string;
+        address: string | null;
+        unitIdentifier: string | null;
+        propertyType: string;
+      }>;
+  
+    const match = candidates.find((p) => {
+      const pAddr = (p.address ?? '').trim().toLowerCase();
+      const pUnit = (p.unitIdentifier ?? '').trim().toLowerCase() || null;
+      return (
+        pAddr === normalizedAddress &&
+        pUnit === normalizedUnit &&
+        p.propertyType === params.propertyType
+      );
+    });
+  
+    return match ? { id: match.id } : null;
+  }
 }

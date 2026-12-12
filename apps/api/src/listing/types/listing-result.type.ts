@@ -114,8 +114,18 @@ export type ListingDetail = ListingRow & {
     roleOnProperty: 'LANDLORD' | 'AGENT' | 'TENANT' | null;
     roleVerified: boolean;
   } | null;
-
-  
+  property?: {
+    id: string;
+    name: string | null;
+    propertyType: string;
+    address: string | null;
+    street: string | null;
+    houseNumber: string | null;
+    unitIdentifier: string | null;
+    landmark: string | null;
+    stateId: string;
+    placeId: string | null;
+  } | null;
 };
 
 export type ListingBrowseItem = {

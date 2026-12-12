@@ -156,4 +156,8 @@ export class CreateListingDto {
   @IsInt()
   @Min(1)
   expiresInDays?: number;
+
+  @IsOptional()
+  @IsEnum(['LANDLORD', 'AGENT', 'TENANT'])
+  relationshipType?: 'LANDLORD' | 'AGENT' | 'TENANT';
 }

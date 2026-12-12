@@ -5,7 +5,7 @@ import LandlordListingsPage from "@/components/dashboard/LandlordListings";
 import AgentListingsPage from "@/components/dashboard/AgentListings";
 
 
-function LandlordListings() {
+function Listings() {
     const { workspace } = useWorkspace();
 
     if (workspace === 'agent') {
@@ -17,7 +17,7 @@ function LandlordListings() {
     }
 }
 
-export default LandlordListings
+export default Listings
 
 
 

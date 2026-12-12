@@ -20,6 +20,21 @@ services:
     command: redis-server --appendonly yes
     restart: unless-stopped
 
+  minio:
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:3000"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
 volumes:
   product-z-postgres-data:
   product-z-redis-data:
+  minio_data:

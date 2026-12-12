@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Manrope } from 'next/font/google';
+import { ModalProvider } from '@/components/ui/ModalProvider';
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -22,7 +23,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${manrope.variable} font-primary`}>
         <AuthProvider>
+          <ModalProvider>
           {children}
+          </ModalProvider>
         </AuthProvider>
       </body>
     </html>

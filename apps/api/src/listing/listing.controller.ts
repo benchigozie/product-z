@@ -7,6 +7,7 @@ import {
   Post,
   Query,
   UseGuards,
+  Delete
 } from '@nestjs/common';
 
 import { ListingService } from './listing.service.js';
@@ -50,6 +51,21 @@ export class ListingController {
     return this.listingService.searchProperties({ stateId, q });
   }
 
+  @Get('me') // GET /listings/me
+  @UseGuards(SessionAuthGuard)
+  getMyListings(@CurrentUser() user: SessionUser) {
+    return this.listingService.getMyListings(user.id);
+  }
+
+  @Post(':id/media')
+  @UseGuards(SessionAuthGuard)
+  addMedia(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: { mediaIds: string[] },
+  ) {
+    return this.listingService.addMedia(user.id, id, body.mediaIds);
+  }
   // ---------- Create ----------
 
   @Post()
@@ -60,9 +76,35 @@ export class ListingController {
 
   // ---------- Read ----------
 
+  @Get(':id/manage')
+  @UseGuards(SessionAuthGuard)
+  getManageById(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ) {
+    return this.listingService.getManageById(user.id, id);
+  }
+
+
+
+@Delete(':id/media/:mediaId')
+@UseGuards(SessionAuthGuard)
+removeMedia(
+  @CurrentUser() user: SessionUser,
+  @Param('id') id: string,
+  @Param('mediaId') mediaId: string,
+) {
+  return this.listingService.removeMedia(user.id, id, mediaId);
+}
   @Get(':id')
   getById(@Param('id') id: string) {
     return this.listingService.getById(id);
+  }
+
+  @Delete(':id')
+  @UseGuards(SessionAuthGuard)
+  delete(@CurrentUser() user: SessionUser, @Param('id') id: string) {
+    return this.listingService.deleteDraft(user.id, id);
   }
 
   // ---------- Update ----------
@@ -122,6 +164,16 @@ export class ListingController {
     return this.listingService.markFilled(user.id, id);
   }
 
+  @Post(':id/reactivate')
+  @UseGuards(SessionAuthGuard)
+  reactivate(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<ListingDetail> {
+    return this.listingService.reactivate(user.id, id);
+  }
+
+
   @Get()
   browse(@Query() dto: BrowseListingsDto): Promise<ListingBrowseResult> {
     return this.listingService.browse(dto);
@@ -179,5 +231,7 @@ export class ListingController {
   ): Promise<ListingDetail> {
     return this.listingService.reject(user.id, id);
   }
+
+
 
 }

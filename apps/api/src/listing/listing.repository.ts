@@ -15,7 +15,7 @@ import type {
   VerificationRow,
 } from './types/listing-result.type.js';
 
-import type { Temporal } from '@js-temporal/polyfill';
+import { Temporal } from '@js-temporal/polyfill';
 
 type PropertyRow = {
   id: string;
@@ -149,19 +149,7 @@ export class ListingRepository {
     await this.prisma.db.orm.public.ListingFee.createAll(fees);
   }
 
-  async attachMedia(params: {
-    listingId: string;
-    mediaIds: string[];
-    sortOrderStart?: number;
-  }): Promise<void> {
-    if (params.mediaIds.length === 0) return;
-    const rows = params.mediaIds.map((mediaId, i) => ({
-      listingId: params.listingId,
-      mediaId,
-      sortOrder: (params.sortOrderStart ?? 0) + i,
-    }));
-    await this.prisma.db.orm.public.ListingMedia.createAll(rows);
-  }
+  
 
   async findById(id: string): Promise<ListingRow | null> {
     return this.prisma.db.orm.public.Listing
@@ -529,5 +517,74 @@ export class ListingRepository {
       .where({ relationshipId, status: 'VERIFIED' })
       .first();
     return v !== null;
+  }
+
+  async findByUser(userId: string): Promise<ListingRow[]> {
+    const rows = await this.prisma.db.orm.public.Listing
+      .where({ createdByUserId: userId })
+      .where((l: any) => l.deletedAt.isNull())
+      .orderBy((l: any) => l.createdAt.desc())
+      .all();
+    return rows as ListingRow[];
+  }
+
+  async attachMedia(params: {
+    listingId: string;
+    mediaIds: string[];
+    sortOrderStart?: number;
+  }): Promise<void> {
+    if (params.mediaIds.length === 0) return;
+
+    // Filter out media that's already attached to this listing
+    const existing = (await this.prisma.db.orm.public.ListingMedia
+      .where({ listingId: params.listingId })
+      .all()) as { mediaId: string }[];
+    const existingSet = new Set(existing.map((e) => e.mediaId));
+    const newIds = params.mediaIds.filter((id) => !existingSet.has(id));
+    if (newIds.length === 0) return;
+
+    const rows = newIds.map((mediaId, i) => ({
+      listingId: params.listingId,
+      mediaId,
+      sortOrder: (params.sortOrderStart ?? 0) + i,
+    }));
+    await this.prisma.db.orm.public.ListingMedia.createAll(rows);
+  }
+
+  async createRelationship(data: {
+    userId: string;
+    propertyId: string;
+    relationshipType: 'LANDLORD' | 'AGENT' | 'TENANT';
+  }): Promise<{ id: string }> {
+    return this.prisma.db.orm.public.UserPropertyRelationship.create({
+      userId: data.userId,
+      propertyId: data.propertyId,
+      relationshipType: data.relationshipType,
+      startedAt: Temporal.Now.instant(),
+      startedAtPrecision: 'DAY',
+    }) as Promise<{ id: string }>;
+  }
+
+  async createRelationshipVerification(data: {
+    relationshipId: string;
+    status: 'PENDING' | 'VERIFIED' | 'REJECTED';
+  }): Promise<void> {
+    await this.prisma.db.orm.public.RelationshipVerification.create({
+      relationshipId: data.relationshipId,
+      status: data.status,
+      method: 'ADMIN_REVIEW',
+    });
+  }
+
+  async softDeleteListing(id: string): Promise<void> {
+    await this.prisma.db.orm.public.Listing
+      .where({ id })
+      .update({ deletedAt: Temporal.Now.instant() });
+  }
+
+  async detachMedia(listingId: string, mediaId: string): Promise<void> {
+    await this.prisma.db.orm.public.ListingMedia
+      .where({ listingId, mediaId })
+      .deleteAll();
   }
 }

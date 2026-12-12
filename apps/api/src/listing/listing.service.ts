@@ -20,6 +20,7 @@ import type {
   ListingRow,
   ListingStatus,
 } from './types/listing-result.type.js';
+import { PropertyRepository } from '../property/property.repository.js';
 
 @Injectable()
 export class ListingService {
@@ -28,6 +29,8 @@ export class ListingService {
   constructor(
     private readonly repo: ListingRepository,
     private readonly matchSuggestionService: MatchSuggestionService,
+    private readonly propertyRepo: PropertyRepository,
+
   ) {}
 
   async searchProperties(params: { stateId: string; q: string }) {
@@ -122,13 +125,42 @@ export class ListingService {
       }
       return property.id;
     }
-
-    if (!dto.propertyType || !dto.countryId || !dto.stateId) {
+  
+    if (!dto.propertyType || !dto.countryId || !dto.stateId || !dto.address) {
       throw new BadRequestException(
-        'When creating a new property, propertyType, countryId, and stateId are required.',
+        'When creating a new property, propertyType, countryId, stateId, and address are required.',
       );
     }
-
+  
+    // Fast dedup: if a property with the same address + unit + type exists, reuse it
+    const existing = await this.propertyRepo.findExactMatch({
+      stateId: dto.stateId,
+      address: dto.address,
+      unitIdentifier: dto.unitIdentifier,
+      propertyType: dto.propertyType,
+    });
+  
+    if (existing) {
+      const existingRelationship = await this.repo.findUserRelationship(
+        userId,
+        existing.id,
+      );
+      if (!existingRelationship) {
+        const relationshipType = dto.relationshipType ?? 'AGENT';
+        const rel = await this.repo.createRelationship({
+          userId,
+          propertyId: existing.id,
+          relationshipType,
+        });
+        await this.repo.createRelationshipVerification({
+          relationshipId: rel.id,
+          status: 'PENDING',
+        });
+      }
+      return existing.id;
+    }
+  
+    // No match — create new property + relationship
     const created = await this.repo.createProvisionalProperty({
       propertyType: dto.propertyType,
       countryId: dto.countryId,
@@ -146,7 +178,18 @@ export class ListingService {
       sizeSqm: dto.sizeSqm,
       createdByUserId: userId,
     });
-
+  
+    const relationshipType = dto.relationshipType ?? 'AGENT';
+    const rel = await this.repo.createRelationship({
+      userId,
+      propertyId: created.id,
+      relationshipType,
+    });
+    await this.repo.createRelationshipVerification({
+      relationshipId: rel.id,
+      status: 'PENDING',
+    });
+  
     return created.id;
   }
 
@@ -188,9 +231,13 @@ export class ListingService {
 
     await this.assertCanManage(userId, listing);
 
-    if (listing.status !== 'DRAFT') {
+    if (
+      listing.status !== 'DRAFT' &&
+      listing.status !== 'ACTIVE' &&
+      listing.status !== 'PAUSED'
+    ) {
       throw new ConflictException(
-        'Only DRAFT listings can be edited. Pause the listing first.',
+        `Cannot edit a listing in ${listing.status} status.`,
       );
     }
 
@@ -323,7 +370,9 @@ export class ListingService {
 
     return this.getById(id);
   }
-  
+
+
+
   async pause(userId: string, id: string): Promise<ListingDetail> {
     return this.transition(userId, id, 'ACTIVE', 'PAUSED');
   }
@@ -445,4 +494,155 @@ export class ListingService {
     await this.repo.updateStatus(id, 'WITHDRAWN');
     return this.getById(id);
   }
+
+  async getMyListings(userId: string) {
+    const listings = await this.repo.findByUser(userId);
+  
+    // We can batch fetch prices and media here just like the browse endpoint
+    // For brevity, let's just return the basic listing data for now.
+    // (If you need the images/prices in the dashboard list, I'll add the batch join).
+    
+    return listings;
+  }
+
+  async addMedia(userId: string, listingId: string, mediaIds: string[]) {
+    const listing = await this.repo.findById(listingId);
+    if (!listing) throw new NotFoundException('Listing not found');
+
+    await this.assertCanManage(userId, listing);
+
+    if (!mediaIds || mediaIds.length === 0) {
+      throw new BadRequestException('No media IDs provided');
+    }
+
+    await this.repo.attachMedia({ listingId, mediaIds });
+    return { success: true };
+  }
+
+  async deleteDraft(userId: string, id: string): Promise<{ success: boolean }> {
+    const listing = await this.repo.findById(id);
+    if (!listing) throw new NotFoundException('Listing not found');
+  
+    await this.assertCanManage(userId, listing);
+  
+    if (listing.status !== 'DRAFT') {
+      throw new ConflictException(
+        'Only drafts can be deleted. Pause or withdraw published listings instead.',
+      );
+    }
+  
+    await this.repo.softDeleteListing(id);
+    return { success: true };
+  }
+
+  async getManageById(userId: string, id: string): Promise<ListingDetail> {
+    const listing = await this.repo.findById(id);
+    if (!listing) throw new NotFoundException('Listing not found');
+  
+    await this.assertCanManage(userId, listing);
+  
+    const [price, fees, media, intelligence, observations, verification, creator, property] =
+      await Promise.all([
+        this.repo.findPriceByListingId(id),
+        this.repo.findFeesByListingId(id),
+        this.repo.findMediaByListingId(id),
+        this.repo.findIntelligenceByPropertyId(listing.propertyId),
+        this.repo.findObservationsByPropertyId(listing.propertyId),
+        this.repo.findPublishedVerificationByPropertyId(listing.propertyId),
+        this.repo.findCreatorPublicInfo(listing.createdByUserId, listing.propertyId),
+        this.repo.findPropertyById(listing.propertyId),
+      ]);
+  
+    return {
+      ...listing,
+      price,
+      fees,
+      media,
+      intelligence,
+      observations,
+      verification,
+      creator,
+      property,
+    };
+  }
+
+  async reactivate(userId: string, id: string): Promise<ListingDetail> {
+    const listing = await this.repo.findById(id);
+    if (!listing) throw new NotFoundException('Listing not found');
+    await this.assertCanManage(userId, listing);
+  
+    if (listing.status !== 'WITHDRAWN') {
+      throw new ConflictException(
+        `Cannot reactivate from status ${listing.status}. Only WITHDRAWN listings can be republished.`,
+      );
+    }
+  
+    // Same gates as publish
+    const relationship = (await this.repo.findUserRelationship(
+      userId,
+      listing.propertyId,
+    )) as { id: string; relationshipType: string } | null;
+  
+    if (!relationship) {
+      throw new ForbiddenException(
+        'You must have a relationship to this property before republishing.',
+      );
+    }
+  
+    if (
+      relationship.relationshipType === 'LANDLORD' ||
+      relationship.relationshipType === 'TENANT'
+    ) {
+      const verified = await this.repo.isRelationshipVerified(relationship.id);
+      if (!verified) {
+        throw new ForbiddenException(
+          `Your ${relationship.relationshipType.toLowerCase()} relationship must be verified before republishing.`,
+        );
+      }
+    }
+  
+    const [price, media] = await Promise.all([
+      this.repo.findPriceByListingId(id),
+      this.repo.findMediaByListingId(id),
+    ]);
+  
+    if (!price) throw new BadRequestException('A price is required to republish');
+    if (media.length === 0) throw new BadRequestException('At least one photo is required to republish');
+  
+    const now = TemporalRuntime.Now.instant();
+    const expiresAt = now.add({ hours: 24 * 30 });
+  
+    await this.repo.updateListing(id, {
+      status: 'ACTIVE',
+      publishedAt: now,
+      expiresAt,
+    });
+  
+    return this.getById(id);
+  }
+
+  async removeMedia(
+    userId: string,
+    listingId: string,
+    mediaId: string,
+  ): Promise<{ success: boolean }> {
+    const listing = await this.repo.findById(listingId);
+    if (!listing) throw new NotFoundException('Listing not found');
+    await this.assertCanManage(userId, listing);
+  
+    if (
+      listing.status !== 'DRAFT' &&
+      listing.status !== 'ACTIVE' &&
+      listing.status !== 'PAUSED'
+    ) {
+      throw new ConflictException(
+        `Cannot edit photos in ${listing.status} status.`,
+      );
+    }
+  
+    await this.repo.detachMedia(listingId, mediaId);
+    return { success: true };
+  }
+
+  
 }

@@ -116,4 +116,27 @@ export function getListing(id: string): Promise<ListingDetail> {
   return apiFetch<ListingDetail>(`/listings/${id}`);
 }
 
-// ... (Keep ListingBrowseItem and ListingBrowseResult unchanged from before)
+export type CreateListingInput = {
+  propertyId?: string;
+  propertyType?: string;
+  countryId?: string;
+  stateId?: string;
+  address?: string;
+  kind: 'RENT' | 'SALE';
+  title: string;
+  description?: string;
+  displayLocation: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  sizeSqm?: number;
+  features?: string[];
+  price: { amountNaira: number; currency: string; period: 'MONTHLY' | 'YEARLY' | 'TOTAL' };
+  mediaIds?: string[];
+};
+
+export type UserPropertyRole = {
+  role: 'LANDLORD' | 'AGENT' | 'TENANT' | null;
+  verified: boolean;
+  canPublish: boolean;
+  idVerificationStatus: string;
+};
