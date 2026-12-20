@@ -1,0 +1,170 @@
+[
+  {
+    "id": "dropCheckConstraint.property.property_pendingUnitType_check_cb3578eb",
+    "label": "Drop check constraint \"property_pendingUnitType_check_cb3578eb\" on \"property\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "property_pendingUnitType_check_cb3578eb",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"property_pendingUnitType_check_cb3578eb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "property_pendingUnitType_check_cb3578eb",
+          "public",
+          "\"public\".\"property\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"property_pendingUnitType_check_cb3578eb\"",
+        "sql": "ALTER TABLE \"public\".\"property\" DROP CONSTRAINT \"property_pendingUnitType_check_cb3578eb\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"property_pendingUnitType_check_cb3578eb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "property_pendingUnitType_check_cb3578eb",
+          "public",
+          "\"public\".\"property\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.property.pendingUnitCount",
+    "label": "Drop column \"pendingUnitCount\" from \"property\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pendingUnitCount",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pendingUnitCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitCount"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"pendingUnitCount\"",
+        "sql": "ALTER TABLE \"public\".\"property\" DROP COLUMN \"pendingUnitCount\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pendingUnitCount\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitCount"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.property.pendingUnitType",
+    "label": "Drop column \"pendingUnitType\" from \"property\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pendingUnitType",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pendingUnitType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitType"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"pendingUnitType\"",
+        "sql": "ALTER TABLE \"public\".\"property\" DROP COLUMN \"pendingUnitType\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pendingUnitType\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitType"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.property.pendingUnitSpecs",
+    "label": "Add column \"pendingUnitSpecs\" to \"property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pendingUnitSpecs",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pendingUnitSpecs\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitSpecs"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pendingUnitSpecs\"",
+        "sql": "ALTER TABLE \"public\".\"property\" ADD COLUMN \"pendingUnitSpecs\" json"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pendingUnitSpecs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitSpecs"
+        ]
+      }
+    ]
+  }
+]

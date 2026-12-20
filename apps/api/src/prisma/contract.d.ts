@@ -38,7 +38,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'03e86944382c5c4b4f646774ed1b4f2004f9c1c1c4c533861c4f51107593d5a1'>;
+  StorageHashBase<'ddcb875795caa7f44968a073e953591ee64d1914b7cb3c1176c5d694e5a2f84e'>;
 export type ExecutionHash =
   ExecutionHashBase<'39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d'>;
 export type ProfileHash =
@@ -496,6 +496,9 @@ export type FieldOutputTypes = {
       readonly isProvisional: CodecTypes['pg/bool@1']['output'];
       readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
       readonly mergedIntoId: CodecTypes['pg/text@1']['output'] | null;
+      readonly isSetupComplete: CodecTypes['pg/bool@1']['output'];
+      readonly pendingUnitSpecs: CodecTypes['pg/json@1']['output'] | null;
+      readonly archivedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     };
     readonly PropertyMedia: {
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -887,6 +890,9 @@ export type FieldInputTypes = {
       readonly isProvisional: CodecTypes['pg/bool@1']['input'];
       readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
       readonly mergedIntoId: CodecTypes['pg/text@1']['input'] | null;
+      readonly isSetupComplete: CodecTypes['pg/bool@1']['input'];
+      readonly pendingUnitSpecs: CodecTypes['pg/json@1']['input'] | null;
+      readonly archivedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
     };
     readonly PropertyMedia: {
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -1247,6 +1253,7 @@ export type StorageColumnTypes = {
     };
     readonly property: {
       readonly address: CodecTypes['pg/text@1']['output'] | null;
+      readonly archivedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly bathrooms: CodecTypes['pg/int4@1']['output'] | null;
       readonly bedrooms: CodecTypes['pg/int4@1']['output'] | null;
       readonly countryId: CodecTypes['pg/text@1']['output'];
@@ -1255,11 +1262,13 @@ export type StorageColumnTypes = {
       readonly houseNumber: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isProvisional: CodecTypes['pg/bool@1']['output'];
+      readonly isSetupComplete: CodecTypes['pg/bool@1']['output'];
       readonly landmark: CodecTypes['pg/text@1']['output'] | null;
       readonly latitude: CodecTypes['pg/float8@1']['output'] | null;
       readonly longitude: CodecTypes['pg/float8@1']['output'] | null;
       readonly mergedIntoId: CodecTypes['pg/text@1']['output'] | null;
       readonly name: CodecTypes['pg/text@1']['output'] | null;
+      readonly pendingUnitSpecs: CodecTypes['pg/json@1']['output'] | null;
       readonly placeId: CodecTypes['pg/text@1']['output'] | null;
       readonly propertyType:
         | 'ESTATE'
@@ -1638,6 +1647,7 @@ export type StorageColumnInputTypes = {
     };
     readonly property: {
       readonly address: CodecTypes['pg/text@1']['input'] | null;
+      readonly archivedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly bathrooms: CodecTypes['pg/int4@1']['input'] | null;
       readonly bedrooms: CodecTypes['pg/int4@1']['input'] | null;
       readonly countryId: CodecTypes['pg/text@1']['input'];
@@ -1646,11 +1656,13 @@ export type StorageColumnInputTypes = {
       readonly houseNumber: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isProvisional: CodecTypes['pg/bool@1']['input'];
+      readonly isSetupComplete: CodecTypes['pg/bool@1']['input'];
       readonly landmark: CodecTypes['pg/text@1']['input'] | null;
       readonly latitude: CodecTypes['pg/float8@1']['input'] | null;
       readonly longitude: CodecTypes['pg/float8@1']['input'] | null;
       readonly mergedIntoId: CodecTypes['pg/text@1']['input'] | null;
       readonly name: CodecTypes['pg/text@1']['input'] | null;
+      readonly pendingUnitSpecs: CodecTypes['pg/json@1']['input'] | null;
       readonly placeId: CodecTypes['pg/text@1']['input'] | null;
       readonly propertyType:
         | 'ESTATE'
@@ -3635,6 +3647,25 @@ type ContractBase = Omit<
                 readonly mergedIntoId: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly isSetupComplete: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly pendingUnitSpecs: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                };
+                readonly archivedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: true;
                 };
               };
@@ -6849,6 +6880,21 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly isSetupComplete: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly pendingUnitSpecs: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly archivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
             };
             readonly relations: {
               readonly childRelationships: {
@@ -7094,6 +7140,9 @@ type ContractBase = Omit<
                 readonly isProvisional: { readonly column: 'isProvisional' };
                 readonly createdByUserId: { readonly column: 'createdByUserId' };
                 readonly mergedIntoId: { readonly column: 'mergedIntoId' };
+                readonly isSetupComplete: { readonly column: 'isSetupComplete' };
+                readonly pendingUnitSpecs: { readonly column: 'pendingUnitSpecs' };
+                readonly archivedAt: { readonly column: 'archivedAt' };
               };
             };
           };

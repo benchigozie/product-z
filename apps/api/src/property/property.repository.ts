@@ -407,6 +407,9 @@ export class PropertyRepository {
     address?: string;
     unitIdentifier: string;
   }): Promise<void> {
+    const leafTypes = ['APARTMENT', 'UNIT', 'SHOP', 'OFFICE', 'HOUSE'];
+    const isLeaf = leafTypes.includes(params.propertyType);
+  
     const plan = this.prisma.db.sql.public.property
       .insert([
         {
@@ -418,16 +421,17 @@ export class PropertyRepository {
           address: params.address ?? null,
           unitIdentifier: params.unitIdentifier,
           isProvisional: false,
+          isSetupComplete: isLeaf,
           createdByUserId: params.userId,
         },
       ])
       .returning('id')
       .build();
-
+  
     const inserted = (await this.prisma.db.runtime().query(plan)) as Array<{ id: string }>;
     const childId = inserted[0]?.id;
     if (!childId) throw new Error('Failed to create child unit');
-
+  
     await this.prisma.db.orm.public.PropertyRelationship.create({
       parentPropertyId: params.parentPropertyId,
       childPropertyId: childId,
@@ -439,7 +443,16 @@ export class PropertyRepository {
     const rows = (await this.prisma.db.orm.public.UserPropertyRelationship
       .where({ userId, relationshipType: 'LANDLORD' })
       .all()) as Array<{ propertyId: string }>;
-    return rows.map((r) => r.propertyId);
+  
+    const propertyIds = rows.map((r) => r.propertyId);
+    if (propertyIds.length === 0) return [];
+  
+    const active = (await this.prisma.db.orm.public.Property
+      .where((p: any) => p.id.in(propertyIds))
+      .where((p: any) => p.archivedAt.isNull())
+      .all()) as Array<{ id: string }>;
+  
+    return active.map((p) => p.id);
   }
 
   async findUnitChildIds(parentPropertyId: string): Promise<string[]> {
@@ -486,4 +499,121 @@ export class PropertyRepository {
       .where({ userId, propertyId, relationshipType: 'LANDLORD' })
       .first() as Promise<{ id: string } | null>;
   }
+
+  async markSetupComplete(propertyId: string): Promise<void> {
+    await this.prisma.db.orm.public.Property
+      .where({ id: propertyId })
+      .update({
+        isSetupComplete: true,
+        pendingUnitSpecs: null,
+      });
+  }
+  
+  async savePendingUnitSpecs(
+    propertyId: string,
+    specs: Array<{ type: string; count: number; prefix: string; startNumber?: number }>,
+  ): Promise<void> {
+    await this.prisma.db.orm.public.Property
+      .where({ id: propertyId })
+      .update({ pendingUnitSpecs: specs });
+  }
+  
+  async updateBasicFields(
+    propertyId: string,
+    data: {
+      name?: string;
+      propertyType?: string;
+      countryId?: string;
+      stateId?: string;
+      placeId?: string;
+      address?: string;
+      street?: string;
+      houseNumber?: string;
+      unitIdentifier?: string;
+      landmark?: string;
+    },
+  ): Promise<void> {
+    const patch: Record<string, unknown> = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.propertyType !== undefined) patch.propertyType = data.propertyType;
+    if (data.countryId !== undefined) patch.countryId = data.countryId;
+    if (data.stateId !== undefined) patch.stateId = data.stateId;
+    if (data.placeId !== undefined) patch.placeId = data.placeId;
+    if (data.address !== undefined) patch.address = data.address;
+    if (data.street !== undefined) patch.street = data.street;
+    if (data.houseNumber !== undefined) patch.houseNumber = data.houseNumber;
+    if (data.unitIdentifier !== undefined) patch.unitIdentifier = data.unitIdentifier;
+    if (data.landmark !== undefined) patch.landmark = data.landmark;
+  
+    if (Object.keys(patch).length === 0) return;
+  
+    await this.prisma.db.orm.public.Property
+      .where({ id: propertyId })
+      .update(patch);
+  }
+
+  async archiveProperty(propertyId: string): Promise<void> {
+    await this.prisma.db.orm.public.Property
+      .where({ id: propertyId })
+      .update({ archivedAt: Temporal.Now.instant() });
+  }
+  
+  async deleteIncompleteProperty(
+    propertyId: string,
+    relationshipId: string,
+  ): Promise<void> {
+    // Delete verification first (FK)
+    await this.prisma.db.orm.public.RelationshipVerification
+      .where({ relationshipId })
+      .deleteAll();
+  
+    // Delete the landlord relationship
+    await this.prisma.db.orm.public.UserPropertyRelationship
+      .where({ id: relationshipId })
+      .delete();
+  
+    // Delete the property itself
+    await this.prisma.db.orm.public.Property
+      .where({ id: propertyId })
+      .delete();
+  }
+  
+  async hasActiveTenants(unitIds: string[]): Promise<boolean> {
+    if (unitIds.length === 0) return false;
+    const active = await this.findActiveTenantsByUnitIds(unitIds);
+    return active.size > 0;
+  }
+  
+  async hasListings(propertyId: string): Promise<boolean> {
+    const listing = await this.prisma.db.orm.public.Listing
+      .where({ propertyId })
+      .first();
+    return listing !== null;
+  }
+
+  async userOwnsPropertyOrAncestor(
+    userId: string,
+    propertyId: string,
+  ): Promise<boolean> {
+    let currentId: string | null = propertyId;
+    const visited = new Set<string>();
+  
+    while (currentId && !visited.has(currentId)) {
+      visited.add(currentId);
+  
+      const relationship = await this.prisma.db.orm.public.UserPropertyRelationship
+        .where({ userId, propertyId: currentId, relationshipType: 'LANDLORD' })
+        .first();
+      if (relationship) return true;
+  
+      const parentLink = (await this.prisma.db.orm.public.PropertyRelationship
+        .where({ childPropertyId: currentId })
+        .first()) as { parentPropertyId: string } | null;
+      currentId = parentLink?.parentPropertyId ?? null;
+    }
+  
+    return false;
+  }
 }
+
+

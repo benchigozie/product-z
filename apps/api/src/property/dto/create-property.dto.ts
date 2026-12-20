@@ -1,36 +1,40 @@
 import type { FieldInputTypes } from '../../prisma/contract.d';
 
 import {
+  IsArray,
+  IsBoolean,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
-} from 'class-validator';
-
-import { Type } from 'class-transformer';
-import {
-  IsEnum,
-  IsInt,
-  ValidateNested,
   Min,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 import { PROPERTY_TYPES } from '../property-types.js';
 
 type PropertyType = FieldInputTypes['public']['Property']['propertyType'];
 
 export class UnitSpecDto {
+  @IsIn(['APARTMENT', 'UNIT', 'SHOP', 'OFFICE', 'HOUSE', 'BUILDING'])
+  type!:
+    | 'APARTMENT' | 'UNIT' | 'SHOP' | 'OFFICE' | 'HOUSE' | 'BUILDING';
+
   @IsInt()
   @Min(1)
   count!: number;
 
-  @IsEnum(['APARTMENT', 'UNIT', 'SHOP', 'OFFICE'])
-  type!: 'APARTMENT' | 'UNIT' | 'SHOP' | 'OFFICE';
+  @IsString()
+  @IsNotEmpty()
+  prefix!: string;
 
   @IsOptional()
-  @IsString()
-  prefix?: string;
+  @IsInt()
+  @Min(0)
+  startNumber?: number;
 }
 
 export class CreatePropertyDto {
@@ -45,45 +49,23 @@ export class CreatePropertyDto {
   @IsNotEmpty()
   stateId!: string;
 
-  @IsOptional()
-  @IsString()
-  placeId?: string;
+  @IsOptional() @IsString() placeId?: string;
+  @IsOptional() @IsString() @IsNotEmpty() name?: string;
+  @IsOptional() @IsString() address?: string;
+  @IsOptional() @IsString() street?: string;
+  @IsOptional() @IsString() houseNumber?: string;
+  @IsOptional() @IsString() unitIdentifier?: string;
+  @IsOptional() @IsString() landmark?: string;
+  @IsOptional() @IsNumber() latitude?: number;
+  @IsOptional() @IsNumber() longitude?: number;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  name?: string;
+  @IsBoolean()
+  completeSetup?: boolean;
 
   @IsOptional()
-  @IsString()
-  address?: string;
-
-  @IsOptional()
-  @IsString()
-  street?: string;
-
-  @IsOptional()
-  @IsString()
-  houseNumber?: string;
-
-  @IsOptional()
-  @IsString()
-  unitIdentifier?: string;
-
-  @IsOptional()
-  @IsString()
-  landmark?: string;
-
-  @IsOptional()
-  @IsNumber()
-  latitude?: number;
-
-  @IsOptional()
-  @IsNumber()
-  longitude?: number;
-
-  @IsOptional()
-  @ValidateNested()
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => UnitSpecDto)
-  units?: UnitSpecDto;
+  units?: UnitSpecDto[];
 }

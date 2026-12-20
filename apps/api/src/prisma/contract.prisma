@@ -109,6 +109,10 @@ model Property {
   createdByUserId String?
   mergedIntoId    String?
 
+  isSetupComplete   Boolean       @default(false)
+  pendingUnitSpecs  Json?
+  archivedAt DateTime?
+
   observations Observation[]
   parentRelationships PropertyRelationship[] @relation("PropertyAsParent")
   childRelationships  PropertyRelationship[] @relation("PropertyAsChild")

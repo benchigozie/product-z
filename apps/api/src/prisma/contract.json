@@ -3463,6 +3463,13 @@
                   "kind": "scalar"
                 }
               },
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "bathrooms": {
                 "nullable": true,
                 "type": {
@@ -3519,6 +3526,13 @@
                   "kind": "scalar"
                 }
               },
+              "isSetupComplete": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "landmark": {
                 "nullable": true,
                 "type": {
@@ -3551,6 +3565,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pendingUnitSpecs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -3917,6 +3938,9 @@
                 "address": {
                   "column": "address"
                 },
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
                 "bathrooms": {
                   "column": "bathrooms"
                 },
@@ -3941,6 +3965,9 @@
                 "isProvisional": {
                   "column": "isProvisional"
                 },
+                "isSetupComplete": {
+                  "column": "isSetupComplete"
+                },
                 "landmark": {
                   "column": "landmark"
                 },
@@ -3955,6 +3982,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "pendingUnitSpecs": {
+                  "column": "pendingUnitSpecs"
                 },
                 "placeId": {
                   "column": "placeId"
@@ -8376,6 +8406,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "bathrooms": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
@@ -8424,6 +8459,15 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "isSetupComplete": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "landmark": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -8447,6 +8491,11 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": true
+                },
+                "pendingUnitSpecs": {
+                  "codecId": "pg/json@1",
+                  "nativeType": "json",
                   "nullable": true
                 },
                 "placeId": {
@@ -10496,7 +10545,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "03e86944382c5c4b4f646774ed1b4f2004f9c1c1c4c533861c4f51107593d5a1"
+    "storageHash": "ddcb875795caa7f44968a073e953591ee64d1914b7cb3c1176c5d694e5a2f84e"
   },
   "execution": {
     "executionHash": "39502693a4a86e13f25066a9d93e4f8df13d2899316acd1d415c75efe4f3ec7d",

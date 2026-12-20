@@ -1,0 +1,170 @@
+[
+  {
+    "id": "column.public.property.isSetupComplete",
+    "label": "Add column \"isSetupComplete\" to \"property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isSetupComplete",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isSetupComplete\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "isSetupComplete"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isSetupComplete\"",
+        "sql": "ALTER TABLE \"public\".\"property\" ADD COLUMN \"isSetupComplete\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isSetupComplete\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "isSetupComplete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.property.pendingUnitCount",
+    "label": "Add column \"pendingUnitCount\" to \"property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pendingUnitCount",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pendingUnitCount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitCount"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pendingUnitCount\"",
+        "sql": "ALTER TABLE \"public\".\"property\" ADD COLUMN \"pendingUnitCount\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pendingUnitCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitCount"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.property.pendingUnitType",
+    "label": "Add column \"pendingUnitType\" to \"property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pendingUnitType",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pendingUnitType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitType"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pendingUnitType\"",
+        "sql": "ALTER TABLE \"public\".\"property\" ADD COLUMN \"pendingUnitType\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pendingUnitType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "property",
+          "pendingUnitType"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.property.property_pendingUnitType_check_cb3578eb",
+    "label": "Add check constraint \"property_pendingUnitType_check_cb3578eb\" on \"property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "property_pendingUnitType_check_cb3578eb",
+        "table": "property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"property_pendingUnitType_check_cb3578eb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "property_pendingUnitType_check_cb3578eb",
+          "public",
+          "\"public\".\"property\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"property_pendingUnitType_check_cb3578eb\"",
+        "sql": "ALTER TABLE \"public\".\"property\" ADD CONSTRAINT \"property_pendingUnitType_check_cb3578eb\" CHECK (\"pendingUnitType\" IN ('ESTATE', 'COMPOUND', 'BUILDING', 'HOUSE', 'APARTMENT', 'HOSTEL', 'UNIT', 'SHOP', 'OFFICE', 'WAREHOUSE', 'LAND'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"property_pendingUnitType_check_cb3578eb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "property_pendingUnitType_check_cb3578eb",
+          "public",
+          "\"public\".\"property\""
+        ]
+      }
+    ]
+  }
+]
